@@ -11,6 +11,7 @@ import java.util.Set;
 import io.wispforest.owo.ui.core.ParentUIComponent;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.resources.Identifier;
 
 /** 独立外壁窗口；使用通用 UI 已验证的快照，不重复注册身体网络接收器。 */
 public final class WallReserveModule implements ClientModule {
@@ -20,6 +21,9 @@ public final class WallReserveModule implements ClientModule {
     private static final int MIN_HEIGHT = 340;
     private static final int WIDTH = 460;
     private static final int HEIGHT = 440;
+    /** 新版 E 背包入口列里排在功法之后、设置之前。 */
+    private static final int ENTRY_ORDER = 80;
+    private static final Identifier ENTRY_ICON = Identifier.fromNamespaceAndPath("meridian_human_ui", "reserve");
     private BodyUiModule bodies;
     private WallReservePanel panel;
 
@@ -41,6 +45,7 @@ public final class WallReserveModule implements ClientModule {
                 .map(BodyUiModule.class::cast)
                 .findFirst().orElseThrow();
         bindings.featureAccess(FEATURE, WallReserveModule::canOpen);
+        bindings.entry(FEATURE, ENTRY_ORDER, ENTRY_ICON);
         bindings.window(WINDOW, (runtime, window) -> {
             ClientProgression.requireCultivation();
             if (!canOpen()) {
