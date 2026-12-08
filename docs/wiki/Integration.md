@@ -34,6 +34,10 @@
 
 身上挂着伤势状态效果（治疗附属挂的腿伤、臂伤、手废、头晕等）时，摘要再多一行，例如「伤势：手废、腿伤 Ⅱ」，悬浮说明里每样一行，讲它碍着什么。没有伤势时没有这一行。名字和说明用治疗附属的语言键（`effect.meridian_vanilla_healing.<名>` 和它的 `.note`），本附属只读玩家身上的效果表，不重算伤势；`HumanInjuryLineTest` 盯拼法和先后。治疗附属是必装依赖。
 
+出身给了四肢耐力（Human 身体进度 `meridian_human:origin_physique` 的 `enduring_limbs`，目前是天煞孤星）时，摘要最后再多一行 `meridian_human_ui.physique.enduring`（「天煞孤星出身，四肢耐力为常人 ×1.2。」），倍率和 Human 的 `HumanPhysique` 一致，`HumanPhysiqueLineTest` 核对。
+
+中焦入口锁着时，新版入口列灰图标悬停说缺哪一卷：没读札记说《炁脉札记》，读过札记说《中焦残卷》（措辞用 UI 附属的 `meridian_ui.locked.reason`）。
+
 同样的无头命令加 `-PburdenSmoke=true` 在真实整合服验收这一行：清空随身物品后显示 0 kg「轻」；检视窗口不关，服务端往主库存放 35 块石头后变成「70.0 / 224 kg · 重」，再放到 112 块变成「224.0 / 224 kg · 超载」；每次都要求读数到客户端后最迟两个客户端 tick 换好字，不等下一份身体快照；中间把鼠标停在这一行截一张悬浮说明。输出 `BURDEN_UI_OK` 与 `burden-*.png`。
 
 Players-Animation 的必装 JAR 提供双体型骨架与打坐资源，验收装配不启用外置动画资源补丁。吐纳预览按当前玩家体型采样骨矩阵，本包开脉光迹继续通过同一挂点附着；外世界动画由 Human 的统一调度点选择。实际位移先正式结束权威吐纳，再切换走路或疾跑，客户端光迹不参与这一判定。

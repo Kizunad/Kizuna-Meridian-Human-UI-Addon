@@ -21,5 +21,6 @@
   "demo.meridian_human_ui.opening.again": "Refill to 80% and go again",
   "demo.meridian_human_ui.opening.again.detail": "Refill to 80% and go again. When the timer is full, the meridian is open.",
   "demo.meridian_human_ui.opening.notes": "One at a time; pausing resets it",
-  "demo.meridian_human_ui.opening.notes.detail": "You can only open one meridian at a time, and the timer costs 0.1 qi per second. After a pause, you have to start over."
+  "demo.meridian_human_ui.opening.notes.detail": "You can only open one meridian at a time, and the timer costs 0.1 qi per second. After a pause, you have to start over.",
+  "meridian_human_ui.physique.enduring": "Lone Star origin: limb stamina ×1.2."
 }

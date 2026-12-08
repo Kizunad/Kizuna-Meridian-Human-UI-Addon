@@ -21,5 +21,6 @@
   "demo.meridian_human_ui.opening.again": "补回八成重新来，走满计时就开了",
   "demo.meridian_human_ui.opening.again.detail": "补回八成再来一次，等计时走满，这条经脉就开了。",
   "demo.meridian_human_ui.opening.notes": "一次只能开一条，暂停要从头再来",
-  "demo.meridian_human_ui.opening.notes.detail": "一次只能开一条经脉，计时期间每秒会耗掉 0.1 元真元。要是中途暂停了，之后得从头再来。"
+  "demo.meridian_human_ui.opening.notes.detail": "一次只能开一条经脉，计时期间每秒会耗掉 0.1 元真元。要是中途暂停了，之后得从头再来。",
+  "meridian_human_ui.physique.enduring": "天煞孤星出身，四肢耐力为常人 ×1.2。"
 }

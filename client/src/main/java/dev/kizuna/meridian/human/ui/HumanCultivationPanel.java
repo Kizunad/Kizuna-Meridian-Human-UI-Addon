@@ -131,13 +131,15 @@ public final class HumanCultivationPanel implements MeridianSceneExtension {
 
     @Override
     public List<net.minecraft.network.chat.Component> bodySummaryLines(BodySnapshot body) {
-        // 检视摘要：当前境界、年龄和寿元，再接一行服务端发来的负重读数；身上有伤势时再接一行伤势。每行各带悬浮说明。
+        // 检视摘要：当前境界、年龄和寿元，再接一行服务端发来的负重读数；身上有伤势时再接一行伤势，出身给了体质再接一行。
         var lines = new ArrayList<>(HumanVitalityPresentation.lines(body));
         lines.add(HumanBurdenLine.of(BurdenClient.reading()));
         var player = Minecraft.getInstance().player;
         if (player != null) {
             HumanInjuryLine.of(HumanInjuryLine.carried(player.getActiveEffects())).ifPresent(lines::add);
         }
+        // 出身给的体质（如天煞孤星的四肢耐力）也写一行。
+        HumanPhysiqueLine.of(body).ifPresent(lines::add);
         return List.copyOf(lines);
     }
 

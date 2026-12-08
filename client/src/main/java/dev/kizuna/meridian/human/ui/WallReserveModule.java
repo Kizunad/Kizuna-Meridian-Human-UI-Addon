@@ -44,7 +44,8 @@ public final class WallReserveModule implements ClientModule {
                 .filter(BodyUiModule.class::isInstance)
                 .map(BodyUiModule.class::cast)
                 .findFirst().orElseThrow();
-        bindings.featureAccess(FEATURE, WallReserveModule::canOpen);
+        // 锁着时新版入口列的灰图标悬停说缺哪一卷（走查 D4）。
+        bindings.featureAccess(FEATURE, WallReserveModule::canOpen, WallReserveModule::lockedReason);
         bindings.entry(FEATURE, ENTRY_ORDER, ENTRY_ICON);
         bindings.window(WINDOW, (runtime, window) -> {
             ClientProgression.requireCultivation();
@@ -68,6 +69,17 @@ public final class WallReserveModule implements ClientModule {
             }
         });
     }
+
+    /** 先缺札记就说札记，读过札记就说中焦残卷；措辞用 UI 附属的「需要先读」。 */
+    static net.minecraft.network.chat.Component lockedReason() {
+        String scroll = ClientProgression.canCultivate() ? MIDDLE_JIAO_SCROLL : NOTES;
+        return net.minecraft.network.chat.Component.translatable(LOCKED_REASON,
+                net.minecraft.network.chat.Component.translatable(scroll));
+    }
+
+    static final String LOCKED_REASON = "meridian_ui.locked.reason";
+    static final String NOTES = "item.meridian_progression.fragment_scroll";
+    static final String MIDDLE_JIAO_SCROLL = "item.meridian_progression.middle_jiao_scroll";
 
     private static boolean canOpen() {
         // 菜单权限与中焦一致，服务端仍会独立验证操作资格。
