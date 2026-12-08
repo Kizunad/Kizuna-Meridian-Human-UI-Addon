@@ -1,6 +1,9 @@
 package dev.kizuna.meridian.human.ui;
 
-/** 经脉窗口「i」里的开脉三步；数字和人体开脉规则一致，单元测试对着规则核对。 */
+/**
+ * 经脉窗口「i」里的开脉三步；数字和人体开脉规则一致，单元测试对着规则核对。
+ * 同一套规则另有一段立体示范（窗口右上角的「示范」），见 {@link HumanCultivationPanel#meridianDemo()}。
+ */
 final class HumanOpeningGuide {
     static final String TEXT = """
             开一条经脉分三步：

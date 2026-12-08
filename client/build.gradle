@@ -79,13 +79,16 @@ loom {
         smoke {
             client()
             source sourceSets.smoke
-            runDir 'build/smoke'
+            // 几条验收各用各的运行目录时用 -PsmokeRunDir 指过去，后跑的不会清掉先跑的留图。
+            runDir providers.gradleProperty('smokeRunDir').getOrElse('build/smoke')
             property 'kiui.smoke', 'true'
             property 'meridian.openingEffectsSmoke', providers.gradleProperty('openingEffectsSmoke').getOrElse('false')
             property 'meridian.revivalSmoke', providers.gradleProperty('revivalSmoke').getOrElse('false')
             property 'meridian.dataPageSmoke', providers.gradleProperty('dataPageSmoke').getOrElse('false')
             property 'meridian.advancementSmoke', providers.gradleProperty('advancementSmoke').getOrElse('false')
             property 'meridian.burdenSmoke', providers.gradleProperty('burdenSmoke').getOrElse('false')
+            property 'meridian.openingDemoSmoke', providers.gradleProperty('openingDemoSmoke').getOrElse('false')
+            property 'meridian.openingDemoClassic', providers.gradleProperty('openingDemoClassic').getOrElse('false')
             programArgs '--width', '1440', '--height', '1000'
         }
     }

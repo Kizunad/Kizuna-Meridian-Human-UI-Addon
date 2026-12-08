@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
@@ -33,6 +34,7 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
     private int upperTrailPixel = Integer.MAX_VALUE;
     private int brightestFrame;
     private final ProgressionJourney journey = new ProgressionJourney();
+    private final OpeningDemoJourney openingDemo = new OpeningDemoJourney("opening-demo");
     private boolean journeyComplete;
 
     @Override
@@ -56,6 +58,10 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
         }
         if (Boolean.getBoolean("meridian.advancementSmoke")) {
             new AdvancementJourney().register();
+            return;
+        }
+        if (Boolean.getBoolean("meridian.openingDemoSmoke")) {
+            new OpeningDemoSoloJourney().register();
             return;
         }
         // 验收按新玩家配置开始：删除上次运行留下的吐纳指引已读偏好，首次开始必须先显示指引。
@@ -161,9 +167,14 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
                 UiChecks.save(client, image, "middle-jiao-stopped.png");
             });
         }
-        if (ticks == 186) {
+        if (ticks >= 186) {
+            // 最后在同一个经脉窗口里把开脉示范放一遍；它放完收起了才写成功标记。
+            if (!openingDemo.tick(client, module.meridianPanel().canvas())) {
+                return;
+            }
             Files.writeString(client.gameDirectory.toPath().resolve("human-ui-smoke-ok.txt"),
-                    "Human-UI entrypoint; Human model; opening canvas; moving philtrum light; transit removal");
+                    "Human-UI entrypoint; Human model; opening canvas; moving philtrum light; transit removal;"
+                            + " opening demo");
             System.out.println("HUMAN_UI_SMOKE_OK");
             client.stop();
         }
@@ -178,11 +189,20 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
         double bottom = (canvas.y() + canvas.height() - 110) * scale - 4;
         int left = (int) (canvas.x() * scale) + 4;
         double right = (canvas.x() + canvas.width()) * scale - 4;
+        // 画布右上角「示范」两个字也是暖色亮字，不是模型也不是光尾，把它占的那一块让开。
+        ScreenRectangle toggle = canvas.demoToggleArea();
+        int toggleLeft = (int) (toggle.left() * scale);
+        int toggleTop = (int) (toggle.top() * scale);
+        int toggleRight = (int) Math.ceil(toggle.right() * scale);
+        int toggleBottom = (int) Math.ceil(toggle.bottom() * scale);
         UiChecks.readFrame(client, image -> {
             int upper = Integer.MAX_VALUE;
             int count = 0;
             for (int y = top; y < bottom; y++) {
                 for (int x = left; x < right; x++) {
+                    if (x >= toggleLeft && x < toggleRight && y >= toggleTop && y < toggleBottom) {
+                        continue;
+                    }
                     int color = image.getPixel(x, y);
                     int red = ARGB.red(color);
                     int green = ARGB.green(color);

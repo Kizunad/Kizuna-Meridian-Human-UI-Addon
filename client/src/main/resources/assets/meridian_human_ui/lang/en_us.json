@@ -4,5 +4,22 @@
   "meridian_human_ui.compact.muscles": "Fatigue",
   "meridian_human_ui.compact.organs_active": "Active",
   "meridian_human_ui.compact.organs_all": "All",
-  "meridian_human_ui.compact.practice": "Middle Jiao"
+  "meridian_human_ui.compact.practice": "Middle Jiao",
+  "demo.meridian_human_ui.opening.gauge.1_body": "Whole body",
+  "demo.meridian_human_ui.opening.gauge.2_target": "This meridian",
+  "demo.meridian_human_ui.opening.gauge.3_clock": "Timer",
+  "demo.meridian_human_ui.opening.title": "Opening a meridian",
+  "demo.meridian_human_ui.opening.breathe": "Breathe first to fill both to 80%",
+  "demo.meridian_human_ui.opening.breathe.detail": "Breathe first to fill both the whole body and the meridian you want to open to 80%.",
+  "demo.meridian_human_ui.opening.start": "Pick the meridian, then Gather Qi",
+  "demo.meridian_human_ui.opening.start.detail": "Choose Open to pick the meridian you want to open, then press Gather Qi.",
+  "demo.meridian_human_ui.opening.label.gather": "Gather Qi",
+  "demo.meridian_human_ui.opening.hold": "Keep breathing until the timer ends",
+  "demo.meridian_human_ui.opening.hold.detail": "Keep breathing until the timer runs out. It takes 15 s for the first meridian, plus 5 s more for each one already open.",
+  "demo.meridian_human_ui.opening.drop": "Don't fall below 60% or stall 10 s",
+  "demo.meridian_human_ui.opening.drop.detail": "During the timer, if the body or this meridian falls below 60%, or 10 s pass without taking in new aura, the timer resets.",
+  "demo.meridian_human_ui.opening.again": "Refill to 80% and go again",
+  "demo.meridian_human_ui.opening.again.detail": "Refill to 80% and go again. When the timer is full, the meridian is open.",
+  "demo.meridian_human_ui.opening.notes": "One at a time; pausing resets it",
+  "demo.meridian_human_ui.opening.notes.detail": "You can only open one meridian at a time, and the timer costs 0.1 qi per second. After a pause, you have to start over."
 }

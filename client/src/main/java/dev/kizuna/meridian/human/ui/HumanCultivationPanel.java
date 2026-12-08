@@ -24,6 +24,7 @@ import dev.kizuna.meridian.ui.client.BodyScene;
 /** 人体中焦周天入口；场景和图像控件共用服务端身体快照。 */
 public final class HumanCultivationPanel implements MeridianSceneExtension {
     private static final double GRAMS_PER_KG = 1000;
+    private static final Identifier OPENING_DEMO = Identifier.fromNamespaceAndPath("meridian_human_ui", "opening");
     @Override
     public String title() {
         // 生物玩法名称由人体附属提供。
@@ -110,6 +111,13 @@ public final class HumanCultivationPanel implements MeridianSceneExtension {
     public String meridianGuide() {
         // 开脉规则是人体的，通用经脉窗口只负责显示。
         return HumanOpeningGuide.TEXT;
+    }
+
+    @Override
+    public Optional<Identifier> meridianDemo() {
+        // 同一套规则的立体示范：步骤在 scene_demos/opening.json，字在语言文件的 demo.meridian_human_ui.opening.*，
+        // 里面的刻度线和数字由单元测试对着规则核对。
+        return Optional.of(OPENING_DEMO);
     }
 
     @Override

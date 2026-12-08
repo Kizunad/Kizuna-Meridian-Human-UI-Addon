@@ -4,5 +4,22 @@
   "meridian_human_ui.compact.muscles": "疲劳",
   "meridian_human_ui.compact.organs_active": "有活动的",
   "meridian_human_ui.compact.organs_all": "全部",
-  "meridian_human_ui.compact.practice": "中焦"
+  "meridian_human_ui.compact.practice": "中焦",
+  "demo.meridian_human_ui.opening.gauge.1_body": "全身经脉",
+  "demo.meridian_human_ui.opening.gauge.2_target": "要开的这条",
+  "demo.meridian_human_ui.opening.gauge.3_clock": "计时",
+  "demo.meridian_human_ui.opening.title": "开一条经脉",
+  "demo.meridian_human_ui.opening.breathe": "先吐纳，把全身和这条经脉补到八成",
+  "demo.meridian_human_ui.opening.breathe.detail": "先做吐纳，把全身经脉和要开的那一条都补到八成满。",
+  "demo.meridian_human_ui.opening.start": "点「开脉」选好经脉，再点「凝聚真元」",
+  "demo.meridian_human_ui.opening.start.detail": "先点「开脉」选中要开的那条经脉，然后再点「凝聚真元」。",
+  "demo.meridian_human_ui.opening.label.gather": "凝聚真元",
+  "demo.meridian_human_ui.opening.hold": "别停下吐纳，一直等到计时走完",
+  "demo.meridian_human_ui.opening.hold.detail": "吐纳一直别停，等到计时走完。开第一条经脉要 15 秒，之后每多开一条多 5 秒。",
+  "demo.meridian_human_ui.opening.drop": "跌破六成或没纳灵气，计时会归零",
+  "demo.meridian_human_ui.opening.drop.detail": "计时期间，要是全身或这条经脉跌破六成，或者有 10 秒没纳入新的灵气，计时就会归零。",
+  "demo.meridian_human_ui.opening.again": "补回八成重新来，走满计时就开了",
+  "demo.meridian_human_ui.opening.again.detail": "补回八成再来一次，等计时走满，这条经脉就开了。",
+  "demo.meridian_human_ui.opening.notes": "一次只能开一条，暂停要从头再来",
+  "demo.meridian_human_ui.opening.notes.detail": "一次只能开一条经脉，计时期间每秒会耗掉 0.1 元真元。要是中途暂停了，之后得从头再来。"
 }

@@ -42,6 +42,8 @@ Players-Animation 的必装 JAR 提供双体型骨架与打坐资源，验收装
 
 开脉表现新增必需 `meridian_ui_opening_effects` 接线。`HumanOpeningEffects` 从 Human 原经脉网格提取沿解剖方向的路线，为打坐附着提供骨架混合权重，读取 Human shared 中 `HumanOpeningConditions` 的全身／局部维持阈值。UI 的 `OpeningOverlay` 统一渲染进度分界、流光、预警、结果和声音，三个视图共用权威快照及持久显示设置。没有人体坐标进入 Framework，也不依赖 Human 服务端计算类。
 
+开脉另有一段立体示范：经脉窗口右上角点「示范」，就在窗口自己那具身体上演一遍——先补到八成、凝聚真元、计时走到一半跌破六成归零、补回去走满开成，左下角三条横条（全身经脉、要开的这条、计时）带着起手线和维持线。通用的演法在 UI 仓（`MeridianSceneExtension.meridianDemo()`、`OpeningDemo`），本仓只出数据：`HumanCultivationPanel.meridianDemo()` 指向 `assets/meridian_human_ui/scene_demos/opening.json`，字在语言文件的 `demo.meridian_human_ui.opening.*`。`HumanOpeningDemoTest` 把示范里的刻度线和字里的数字对着 `HumanOpeningConditions` 核对，规则改了它先红，示范要跟着改。缺省冒烟（`:client:runSmoke`）最后把这段示范放一遍，逐帧留图 `screenshots/opening-demo-*.png`。示范排在缺省冒烟的最后，前面任何一步没过都走不到它；只验这一段用 `./gradlew :client:runSmoke -PopeningDemoSmoke=true`：切到中文、新开一个世界、OP 解锁、打开经脉窗口，把示范放一遍再收起，在新版界面里验，留图 `screenshots/opening-demo-modern-*.png`，结果标记 `OPENING_DEMO_JOURNEY_OK MODERN`；再加 `-PopeningDemoClassic=true` 换到旧版界面，留图 `opening-demo-classic-*.png`，标记 `OPENING_DEMO_JOURNEY_OK CLASSIC`。两趟要各留各的图时用 `-PsmokeRunDir=build/<目录>` 分开运行目录（缺省都是 `build/smoke`，后跑的会清掉先跑的）。
+
 开脉单机回归使用 `./gradlew :client:runSmoke -PopeningEffectsSmoke=true`。这是测试入口选择，完整模组装配不变。它创建独立世界，只用 OP 解锁和补量，然后通过正式吐纳按钮及画布输入维持真实 15 秒开脉，检查三视图、自然完成、接近维持阈值、暂停回退、OP 完成及减少动态设置。结果标记 `OPENING_EFFECTS_JOURNEY_OK`，关键帧为 `screenshots/opening-*.png`；测试代码不进入生产 JAR。打坐验收要求动画模型及 `meditate` 资源齐全。
 
 验收截图等待 UI 收到对应权威状态，不能以服务端命令返回代替客户端实际显示。暂停额外检测 3D 画布内的暗红像素；活动期间验证减少动态和零粒子上限，完成后恢复默认显示设置。WN 使用独立目录 `D:/Minecraft/Meridian-Opening-Effects-20261020`，自动验收与手动游玩分别使用 `smoke/`、`play/` 存档。运行依赖复制后校验 SHA-256，开发源集验收 JAR 不进入手动游玩装配。

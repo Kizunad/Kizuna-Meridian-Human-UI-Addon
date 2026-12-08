@@ -1,0 +1,253 @@
+{
+  "title": "demo.meridian_human_ui.opening.title",
+  "steps": [
+    {
+      "text": "demo.meridian_human_ui.opening.breathe",
+      "ticks": 80,
+      "actions": [
+        {
+          "do": "value",
+          "name": "gauge.1_body.line",
+          "value": [
+            0.8,
+            0.8
+          ]
+        },
+        {
+          "do": "value",
+          "name": "gauge.2_target.line",
+          "value": [
+            0.8,
+            0.8
+          ]
+        },
+        {
+          "do": "value",
+          "name": "gauge.1_body",
+          "value": [
+            0.35,
+            0.86
+          ],
+          "from": 0,
+          "to": 0.8
+        },
+        {
+          "do": "value",
+          "name": "gauge.2_target",
+          "value": [
+            0.2,
+            0.9
+          ],
+          "from": 0.1,
+          "to": 0.9
+        }
+      ],
+      "detail": "demo.meridian_human_ui.opening.breathe.detail"
+    },
+    {
+      "text": "demo.meridian_human_ui.opening.start",
+      "ticks": 60,
+      "actions": [
+        {
+          "do": "key",
+          "key": "G",
+          "label": "demo.meridian_human_ui.opening.label.gather",
+          "press_at": 0.6
+        },
+        {
+          "do": "value",
+          "name": "task",
+          "value": [
+            1,
+            1
+          ],
+          "from": 0.6
+        },
+        {
+          "do": "value",
+          "name": "gauge.3_clock",
+          "value": [
+            0,
+            0
+          ],
+          "from": 0.6
+        },
+        {
+          "do": "value",
+          "name": "gauge.1_body.line",
+          "value": [
+            0.6,
+            0.6
+          ],
+          "from": 0.6
+        },
+        {
+          "do": "value",
+          "name": "gauge.2_target.line",
+          "value": [
+            0.6,
+            0.6
+          ],
+          "from": 0.6
+        }
+      ],
+      "detail": "demo.meridian_human_ui.opening.start.detail"
+    },
+    {
+      "text": "demo.meridian_human_ui.opening.hold",
+      "ticks": 120,
+      "actions": [
+        {
+          "do": "value",
+          "name": "hold",
+          "value": [
+            0,
+            0.55
+          ]
+        },
+        {
+          "do": "value",
+          "name": "gauge.3_clock",
+          "value": [
+            0,
+            0.55
+          ]
+        },
+        {
+          "do": "value",
+          "name": "gauge.1_body",
+          "value": [
+            0.86,
+            0.72
+          ]
+        },
+        {
+          "do": "value",
+          "name": "gauge.2_target",
+          "value": [
+            0.9,
+            0.76
+          ]
+        }
+      ],
+      "detail": "demo.meridian_human_ui.opening.hold.detail"
+    },
+    {
+      "text": "demo.meridian_human_ui.opening.drop",
+      "ticks": 90,
+      "actions": [
+        {
+          "do": "value",
+          "name": "gauge.1_body",
+          "value": [
+            0.72,
+            0.52
+          ],
+          "from": 0,
+          "to": 0.5
+        },
+        {
+          "do": "value",
+          "name": "margin",
+          "value": [
+            0.12,
+            -0.08
+          ],
+          "from": 0,
+          "to": 0.5
+        },
+        {
+          "do": "value",
+          "name": "hold",
+          "value": [
+            0.55,
+            0
+          ],
+          "from": 0.5,
+          "to": 0.6
+        },
+        {
+          "do": "value",
+          "name": "gauge.3_clock",
+          "value": [
+            0.55,
+            0
+          ],
+          "from": 0.5,
+          "to": 0.6
+        }
+      ],
+      "detail": "demo.meridian_human_ui.opening.drop.detail"
+    },
+    {
+      "text": "demo.meridian_human_ui.opening.again",
+      "ticks": 130,
+      "actions": [
+        {
+          "do": "value",
+          "name": "gauge.1_body",
+          "value": [
+            0.52,
+            0.88
+          ],
+          "from": 0,
+          "to": 0.25
+        },
+        {
+          "do": "value",
+          "name": "margin",
+          "value": [
+            1,
+            1
+          ],
+          "from": 0.15
+        },
+        {
+          "do": "value",
+          "name": "hold",
+          "value": [
+            0,
+            1
+          ],
+          "from": 0.25,
+          "to": 0.85
+        },
+        {
+          "do": "value",
+          "name": "gauge.3_clock",
+          "value": [
+            0,
+            1
+          ],
+          "from": 0.25,
+          "to": 0.85
+        },
+        {
+          "do": "value",
+          "name": "opened",
+          "value": [
+            1,
+            1
+          ],
+          "from": 0.88
+        },
+        {
+          "do": "value",
+          "name": "task",
+          "value": [
+            0,
+            0
+          ],
+          "from": 0.88
+        }
+      ],
+      "detail": "demo.meridian_human_ui.opening.again.detail"
+    },
+    {
+      "text": "demo.meridian_human_ui.opening.notes",
+      "ticks": 70,
+      "actions": [],
+      "detail": "demo.meridian_human_ui.opening.notes.detail"
+    }
+  ]
+}
