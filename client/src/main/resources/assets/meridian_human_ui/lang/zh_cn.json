@@ -22,5 +22,16 @@
   "demo.meridian_human_ui.opening.again.detail": "补回八成再来一次，等计时走满，这条经脉就开了。",
   "demo.meridian_human_ui.opening.notes": "一次只能开一条，暂停要从头再来",
   "demo.meridian_human_ui.opening.notes.detail": "一次只能开一条经脉，计时期间每秒会耗掉 0.1 元真元。要是中途暂停了，之后得从头再来。",
-  "meridian_human_ui.physique.enduring": "天煞孤星出身，四肢耐力为常人 ×1.2。"
+  "meridian_human_ui.physique.enduring": "天煞孤星出身，四肢耐力为常人 ×1.2。",
+  "meridian_human_ui.settings.vitals.title": "要害图标设置",
+  "meridian_human_ui.settings.vitals.option": "%s：%s",
+  "meridian_human_ui.settings.vitals.art": "图标外观",
+  "meridian_human_ui.settings.vitals.art.flesh": "肉身本色",
+  "meridian_human_ui.settings.vitals.art.jade": "青玉雕件",
+  "meridian_human_ui.settings.vitals.art.hint": "切换图标用肉身本来颜色还是青玉雕件，只改屏幕显示，立即生效。",
+  "meridian_human_ui.settings.vitals.style": "伤势表示",
+  "meridian_human_ui.settings.vitals.style.fill": "由下填充",
+  "meridian_human_ui.settings.vitals.style.fade": "整枚褪色",
+  "meridian_human_ui.settings.vitals.style.crack": "裂纹",
+  "meridian_human_ui.settings.vitals.style.hint": "由下填充在掉血时让上半截暗下去，整枚褪色会让图标随伤势变暗并偏向伤色，裂纹则是伤得越重裂纹越长；都只改显示，马上生效，不影响规则。"
 }

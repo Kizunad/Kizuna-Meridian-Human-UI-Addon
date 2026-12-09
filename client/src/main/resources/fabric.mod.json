@@ -14,11 +14,14 @@
   "license": "PolyForm-Noncommercial-1.0.0",
   "environment": "client",
   "entrypoints": {
+    "client": ["dev.kizuna.meridian.human.ui.VitalHud", "dev.kizuna.meridian.human.ui.ArmorHud"],
     "kizuna_inventory_ui": ["dev.kizuna.meridian.human.ui.WallReserveModule"],
+    "meridian_settings": ["dev.kizuna.meridian.human.ui.VitalSettingsPage"],
     "meridian_ui_opening_effects": ["dev.kizuna.meridian.human.ui.HumanOpeningEffects"],
     "meridian_ui_routes": ["dev.kizuna.meridian.human.ui.HumanMeridianRoutes"],
     "meridian_ui_scene": ["dev.kizuna.meridian.human.ui.HumanCultivationPanel"]
   },
+  "mixins": ["meridian_human_ui.mixins.json"],
   "depends": {
     "java": ">=25",
     "minecraft": "26.2",
@@ -28,6 +31,9 @@
     "meridian_ui": "0.1.0",
     "meridian_progression_client": "*",
     "meridian_burden": "*",
-    "meridian_vanilla_healing": "*"
+    "meridian_vanilla_healing": "*",
+    "bs3d_gear": "*",
+    "backpack_storage_3d": "*",
+    "backpack_storage_3d_client": "*"
   }
 }

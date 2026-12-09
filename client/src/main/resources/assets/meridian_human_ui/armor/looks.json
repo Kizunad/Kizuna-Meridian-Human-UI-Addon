@@ -1,0 +1,13 @@
+{
+  "_": "护甲图标按甲的类别换画：每类列出属于它的甲（占甲层的穿戴物）和它有画的部位；画在 textures/gui/armor/<类别>/<部位>.png，裂纹在 <部位>_cracks.png（红色通道 ÷40 是这一格从第几档起裂）。没穿画 bare/<部位>.png。新增一类甲只加这里一项和几张图；穿着没登记的甲画成灰的身形（不裂，日志里记一笔），补登记和图之前先这样；登记了的类缺某处的画是装配错误。",
+  "looks": {
+    "iron": {
+      "items": ["bs3d_gear:war_helm", "bs3d_gear:war_chest", "bs3d_gear:war_legs", "bs3d_gear:war_suit", "bs3d_gear:tie_bi_jia"],
+      "slots": ["head", "body", "arms", "legs", "feet"]
+    },
+    "sewn_iron": {
+      "items": ["bs3d_gear:feng_tie_ma_bu_chen"],
+      "slots": ["body"]
+    }
+  }
+}

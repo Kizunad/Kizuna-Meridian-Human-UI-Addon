@@ -56,6 +56,10 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
             new BurdenJourney().register();
             return;
         }
+        if (Boolean.getBoolean("meridian.vitalsSmoke")) {
+            new VitalsJourney().register();
+            return;
+        }
         if (Boolean.getBoolean("meridian.advancementSmoke")) {
             new AdvancementJourney().register();
             return;

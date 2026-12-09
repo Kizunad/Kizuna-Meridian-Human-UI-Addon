@@ -20,6 +20,10 @@ dependencies {
     compileOnly 'dev.kizuna.meridian:fabric'
     // 负重读数的包和文字只在负重附属定义一份；它的服务端依赖不进本仓的类路径。
     compileOnly('dev.kizuna.meridian.burden:fabric') { transitive = false }
+    // 护甲图标读 Gear 的按部位护甲和 BS3D 同步到本机的穿戴栈；运行时两者都由完整装配装入，这里只编译。
+    compileOnly('dev.kizuna:kizuna-bs3d-gear-addon') { transitive = false }
+    compileOnly 'dev.kizuna.backpack3d:client'
+    compileOnly 'dev.kizuna.backpack3d:server'
     // 人体展示包是普通 Java 库，不在完整装配清单的运行模块里，由本仓直接装入。
     implementation('dev.kizuna.meridian.human:client') { transitive = false }
     implementation 'local.meridian:client'
@@ -35,6 +39,9 @@ dependencies {
     // 小窗摘要的用例要用界面框架的小窗样式和主题令牌。
     testImplementation 'dev.kizuna.inventoryui:kizuna-inventory-ui-framework'
     testImplementation('dev.kizuna.meridian.burden:fabric') { transitive = false }
+    // 护甲图标的部位和 Gear 的护甲部位一一对应，单元测试要用那个枚举。
+    testImplementation('dev.kizuna:kizuna-bs3d-gear-addon') { transitive = false }
+    testImplementation 'dev.kizuna.backpack3d:server'
 }
 
 test {
@@ -89,7 +96,25 @@ loom {
             property 'meridian.burdenSmoke', providers.gradleProperty('burdenSmoke').getOrElse('false')
             property 'meridian.openingDemoSmoke', providers.gradleProperty('openingDemoSmoke').getOrElse('false')
             property 'meridian.openingDemoClassic', providers.gradleProperty('openingDemoClassic').getOrElse('false')
+            property 'meridian.vitalsSmoke', providers.gradleProperty('vitalsSmoke').getOrElse('false')
             programArgs '--width', '1440', '--height', '1000'
+        }
+    }
+}
+afterEvaluate {
+    tasks.named('runSmoke') {
+        def vitals = providers.gradleProperty('vitalsSmoke').getOrElse('false')
+        def options = layout.projectDirectory.file('build/smoke/options.txt').asFile
+        doFirst {
+            // 要害图标验收以简体中文启动，截到的设置页才是玩家看到的字；4903 是 26.2 的数据版本，免得选项走升级。
+            // 别的冒烟照旧用缺省选项：上一次要害验收留下的中文选项先删掉，让客户端自己重建。
+            if (vitals == 'true') {
+                options.parentFile.mkdirs()
+                options.text = 'version:4903\nlang:zh_cn\nonboardAccessibility:false\ntutorialStep:none\n' +
+                        'renderDistance:5\nsimulationDistance:5\n'
+            } else if (options.exists() && options.text.contains('lang:zh_cn')) {
+                options.delete()
+            }
         }
     }
 }

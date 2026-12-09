@@ -37,3 +37,5 @@ kizunaWorkspace.includeSource('human', [
 kizunaWorkspace.includeSource('ui', [client: 'dev.kizuna.meridian.ui:client'])
 // 检视摘要的负重读数来自必装的负重附属；它自己再组合 Weights，Framework、BS3D 和 Human 以上面的登记为准。
 kizunaWorkspace.includeSource('burden', [fabric: 'dev.kizuna.meridian.burden:fabric'])
+// 护甲图标读 Gear 的按部位护甲（装配清单里的 bs3d-gear，单模块工程）。
+kizunaWorkspace.includeSource('bs3d-gear', ['': 'dev.kizuna:kizuna-bs3d-gear-addon'])
