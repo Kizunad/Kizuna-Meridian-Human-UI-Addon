@@ -10,6 +10,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -20,6 +21,10 @@ import static dev.kizuna.meridian.human.ui.smoke.UiChecks.*;
 /** 整合服内的手动吐纳回归：真实鼠标对准服务端粒子吸呼，验证布局、旋转、空气上下限、音效、消耗、关窗停止和独立重开。 */
 final class ManualBreathingJourney {
     private static final int RESOURCE_BOTTOM_MARGIN = 28;
+    /** 中键拖动后粒子投影至少要挪这么多（画布宽高记作 1）。 */
+    private static final double ORBIT_MOVED_FLOOR = .01;
+    /** 相机转轴在协议坐标里的横向位置：过口鼻的竖线。 */
+    private static final double ORBIT_AXIS = .5;
     private int ticks;
     private boolean done;
     private WindowKey body;
@@ -79,14 +84,31 @@ final class ManualBreathingJourney {
             require(breath.getActive() && !breath.getAutomatic() && breath.getParticlesCount() > 0, "没有进入手动吐纳或没有可见粒子");
             // 经 Screen 中键拖动旋转；相机变化不改写服务端粒子坐标。
             var canvas = module.cultivationPanel().canvas();
+            var root = module.cultivationPanel().root();
+            // 判定照旧看第 0 颗粒子。相机绕过口鼻的那根竖轴转，贴着轴的粒子转了也几乎不挪（口鼻处只挪约千分之一），
+            // 所以另记离轴最远的一颗挪了多少、拖动有没有送到画布；再红时能分清是粒子贴轴、事件没送到，还是镜头真没转。
             BreathParticle particle = breath.getParticles(0);
+            BreathParticle farthest = breath.getParticlesList().stream()
+                    .max(Comparator.comparingDouble(ManualBreathingJourney::axisDistance)).orElseThrow();
             var before = canvas.projectParticle(particle);
+            var farthestBefore = canvas.projectParticle(farthest);
             double x = canvas.x() + canvas.width() * .5;
             double y = canvas.y() + canvas.height() * .5;
-            client.gui.screen().mouseClicked(mouse(x, y, 2), false);
-            client.gui.screen().mouseDragged(mouse(x + 85, y + 18, 2), 85, 18);
+            boolean centerOnCanvas = root.childAt((int) x, (int) y) == canvas;
+            boolean pressed = client.gui.screen().mouseClicked(mouse(x, y, 2), false);
+            var focus = root.focusHandler();
+            boolean focused = focus != null && focus.focused() == canvas;
+            boolean dragged = client.gui.screen().mouseDragged(mouse(x + 85, y + 18, 2), 85, 18);
             client.gui.screen().mouseReleased(mouse(x + 85, y + 18, 2));
-            require(before.distance(canvas.projectParticle(particle)) >= .01, "中键拖动没有改变三维粒子投影");
+            double moved = before.distance(canvas.projectParticle(particle));
+            String orbit = String.format(Locale.ROOT,
+                    "firstMoved=%.4f farthestMoved=%.4f first=(%.3f,%.3f,%.3f) particles=%d canvas=%dx%d"
+                            + " centerOnCanvas=%b pressed=%b focused=%b dragged=%b fps=%d",
+                    moved, farthestBefore.distance(canvas.projectParticle(farthest)),
+                    particle.getX(), particle.getY(), particle.getZ(), breath.getParticlesCount(),
+                    canvas.width(), canvas.height(), centerOnCanvas, pressed, focused, dragged, client.getFps());
+            System.out.println("BREATHING_ORBIT " + orbit);
+            require(moved >= ORBIT_MOVED_FLOOR, "中键拖动没有改变三维粒子投影：" + orbit);
         }
         if (ticks == 35) {
             capture(client, "breathing-orbit.png");
@@ -187,6 +209,11 @@ final class ManualBreathingJourney {
         require(root.childAt(centerX, canvas.y() + canvas.height() / 2) == canvas
                 && root.childAt(action.x() + action.width() / 2, action.y() + action.height() / 2) == action,
                 "场景旋转或按钮输入被叠加控件遮挡");
+    }
+
+    private static double axisDistance(BreathParticle particle) {
+        // 离相机转轴越远，同样的转角在画面上挪得越多。
+        return Math.hypot(particle.getX() - ORBIT_AXIS, particle.getZ() - ORBIT_AXIS);
     }
 
     private static void clickStart(Minecraft client, BodyUiModule module) {

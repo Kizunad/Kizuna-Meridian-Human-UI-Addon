@@ -26,6 +26,23 @@ import java.util.function.BiConsumer;
 
 /** 真实客户端回归：正式扩展发现、人体资源、内观窗口和 GPU 光迹。 */
 public final class HumanOpeningSmoke implements ClientModInitializer {
+    /** 第一遍光迹的在途时间：六秒，帧率正常时逐帧看得到交汇。 */
+    private static final int CROSSING_MILLIS = 6000;
+    /** 第一遍判定交汇的那一刻；前一刻先等回读完成，没看到交汇也在前一刻放慢重放。 */
+    private static final int CROSSING_JUDGE_TICK = 180;
+    /** 没看到交汇时最多放慢重放几遍，每遍在途时间翻倍（12、24、48 秒）；到这里还没有就是光迹真没画到人中。 */
+    private static final int CROSSING_REPLAY_LIMIT = 3;
+    /** 交汇至少要比肩部经脉高出画布高度的这个比例。 */
+    private static final double CROSSING_RISE_FRACTION = .06;
+    /** 采到的帧里至少要有这么多亮光尾像素，才算光尾真画出来了。 */
+    private static final int BRIGHT_PIXELS_FLOOR = 4;
+    /** 检查光迹已撤下的那一刻；前一刻先等撤下后的画面画出来。 */
+    private static final int REMOVAL_CHECK_TICK = 185;
+    /** 等光迹撤下的上限（十秒）：撤下只要画出一帧就看得到，到这里还亮着就是真有残留。 */
+    private static final int REMOVAL_DEADLINE_TICKS = 200;
+    private static final long NANOS_PER_MILLI = 1_000_000;
+    /** 还没回读过撤下后的画面。 */
+    private static final int TRAIL_UNREAD = -1;
     private BodyUiModule module;
     private BodySnapshot initial;
     private int age;
@@ -33,6 +50,12 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
     private int upperMeridianPixel;
     private int upperTrailPixel = Integer.MAX_VALUE;
     private int brightestFrame;
+    private int revision;
+    private int crossingReplays;
+    private long replayEndNanos;
+    private int trailPixels = TRAIL_UNREAD;
+    private int removalWaited;
+    private int removalLitReads;
     private final ProgressionJourney journey = new ProgressionJourney();
     private final OpeningDemoJourney openingDemo = new OpeningDemoJourney("opening-demo");
     private boolean journeyComplete;
@@ -119,8 +142,11 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
             InventoryUiClient.runtime().openWorkspace();
             InventoryUiClient.runtime().open("meridian_ui:meridians", null);
         }
-        if ((ticks == 179 || ticks == 185) && !UiChecks.framesRead()) {
+        if ((ticks == CROSSING_JUDGE_TICK - 1 || ticks == REMOVAL_CHECK_TICK) && !UiChecks.framesRead()) {
             // 下一步要比较此前提交的像素回读；回读未完成时不推进时间轴。
+            return;
+        }
+        if (replayingCrossing(client) || awaitingTrailRemoval(client)) {
             return;
         }
         ticks++;
@@ -128,42 +154,23 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
             pixels(client, false, (sample, image) -> upperMeridianPixel = sample[0]);
             capture(client, "middle-jiao-before.png");
 
-            // 在真实拓扑上构造展示夹具，固定六秒在途便于逐帧检查交汇；不向服务器提交。
-            var moving = initial.toBuilder().setRevision(1);
-            for (String id : List.of("left_large_intestine_meridian.to.right_stomach_meridian",
-                    "right_large_intestine_meridian.to.left_stomach_meridian",
-                    "left_spleen_meridian.to.left_lung_meridian", "right_spleen_meridian.to.right_lung_meridian")) {
-                initial.getStructure().getConnectionsList().stream().filter(edge -> edge.getId().equals(id))
-                        .findFirst().orElseThrow();
-                moving.addTransits(QiTransit.newBuilder().setId(id).setConnectionId(id)
-                        .setStatus(TransitStatus.MOVING).setArrivalMillis(6000)
-                        .setCargo(QiInventory.newBuilder().addEntries(Qi.newBuilder()
-                                .setDensity(.01).setAttribute("meridian:none").setAmount(.1))));
-            }
-            module.update(moving.build());
+            startCrossing(CROSSING_MILLIS);
         }
         if (ticks > 20 && ticks < 175 && ticks % 3 == 0) {
-            // 人中高于游炁八脉的原模型；只有扩展正确进入绘制才能在该处看到明亮光尾。
-            pixels(client, true, (bright, image) -> {
-                if (bright[1] > brightestFrame) {
-                    brightestFrame = bright[1];
-                }
-                if (bright[0] < upperTrailPixel) {
-                    upperTrailPixel = bright[0];
-                    UiChecks.save(client, image, "middle-jiao-crossing.png");
-                }
-            });
+            sampleCrossing(client);
         }
-        if (ticks == 180) {
+        if (ticks == CROSSING_JUDGE_TICK) {
             // 交汇必须明显高于肩部经脉，截图保留最接近人中的一帧，而非刚离开原网格的瞬间。
-            double minimumRise = module.meridianPanel().canvas().height() * client.getWindow().getGuiScale() * .06;
-            if (upperTrailPixel >= upperMeridianPixel - minimumRise || brightestFrame < 4) {
+            if (!crossingSeen(client)) {
                 throw new IllegalStateException("GPU 未显示人中交叉光迹：" + upperMeridianPixel + "/" + upperTrailPixel);
             }
+            // 留下重放了几遍和当时的帧率，以后再红可以分清是画得慢还是光迹没画到人中。
+            System.out.println("CROSSING_SEEN replays=" + crossingReplays + " rise="
+                    + (upperMeridianPixel - upperTrailPixel) + " fps=" + client.getFps());
             // 快照移除在途后应立即撤下光迹，改用同一身体继续保持镜头与窗口。
-            module.update(initial.toBuilder().setRevision(2).build());
+            module.update(initial.toBuilder().setRevision(++revision).build());
         }
-        if (ticks == 185) {
+        if (ticks == REMOVAL_CHECK_TICK) {
             pixels(client, true, (bright, image) -> {
                 if (bright[1] != 0) {
                     throw new IllegalStateException("在途移除后残留光迹");
@@ -171,7 +178,7 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
                 UiChecks.save(client, image, "middle-jiao-stopped.png");
             });
         }
-        if (ticks >= 186) {
+        if (ticks > REMOVAL_CHECK_TICK) {
             // 最后在同一个经脉窗口里把开脉示范放一遍；它放完收起了才写成功标记。
             if (!openingDemo.tick(client, module.meridianPanel().canvas())) {
                 return;
@@ -182,6 +189,93 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
             System.out.println("HUMAN_UI_SMOKE_OK");
             client.stop();
         }
+    }
+
+    private void startCrossing(int travelMillis) {
+        // 在真实拓扑上构造展示夹具，固定在途时间便于逐帧检查交汇；不向服务器提交。
+        var moving = initial.toBuilder().setRevision(++revision);
+        for (String id : List.of("left_large_intestine_meridian.to.right_stomach_meridian",
+                "right_large_intestine_meridian.to.left_stomach_meridian",
+                "left_spleen_meridian.to.left_lung_meridian", "right_spleen_meridian.to.right_lung_meridian")) {
+            initial.getStructure().getConnectionsList().stream().filter(edge -> edge.getId().equals(id))
+                    .findFirst().orElseThrow();
+            moving.addTransits(QiTransit.newBuilder().setId(id).setConnectionId(id)
+                    .setStatus(TransitStatus.MOVING).setArrivalMillis(travelMillis)
+                    .setCargo(QiInventory.newBuilder().addEntries(Qi.newBuilder()
+                            .setDensity(.01).setAttribute("meridian:none").setAmount(.1))));
+        }
+        module.update(moving.build());
+    }
+
+    private void sampleCrossing(Minecraft client) {
+        // 人中高于游炁八脉的原模型；只有扩展正确进入绘制才能在该处看到明亮光尾。
+        pixels(client, true, (bright, image) -> {
+            if (bright[1] > brightestFrame) {
+                brightestFrame = bright[1];
+            }
+            if (bright[0] < upperTrailPixel) {
+                upperTrailPixel = bright[0];
+                UiChecks.save(client, image, "middle-jiao-crossing.png");
+            }
+        });
+    }
+
+    private boolean crossingSeen(Minecraft client) {
+        // 采到过明显高于肩部经脉的亮光尾才算数；第一遍和放慢重放用的是同一条判定。
+        double minimumRise = module.meridianPanel().canvas().height() * client.getWindow().getGuiScale()
+                * CROSSING_RISE_FRACTION;
+        return upperTrailPixel < upperMeridianPixel - minimumRise && brightestFrame >= BRIGHT_PIXELS_FLOOR;
+    }
+
+    private boolean replayingCrossing(Minecraft client) {
+        // 光迹按真实时间走，亮头翻过人中只有零点几秒；软件渲染一秒画不出几帧时，这一段可能一帧都没画到，采样就漏掉了。
+        // 六秒那遍没看到，就把在途时间翻倍重放，读完一帧接着读下一帧；看到了就接着走，放慢到上限还没有才交给判定照旧报错。
+        if (ticks != CROSSING_JUDGE_TICK - 1 || crossingSeen(client)) {
+            return false;
+        }
+        long now = System.nanoTime();
+        if (now < replayEndNanos) {
+            sampleCrossing(client);
+            return true;
+        }
+        if (crossingReplays == CROSSING_REPLAY_LIMIT) {
+            return false;
+        }
+        crossingReplays++;
+        int travelMillis = CROSSING_MILLIS << crossingReplays;
+        // 同名在途重发不会让光迹从头走，所以先发一份不带在途的快照撤掉上一遍，再发放慢的这一遍。
+        module.update(initial.toBuilder().setRevision(++revision).build());
+        startCrossing(travelMillis);
+        replayEndNanos = now + travelMillis * NANOS_PER_MILLI;
+        System.out.println("CROSSING_REPLAY " + crossingReplays + " travelMillis=" + travelMillis
+                + " fps=" + client.getFps());
+        return true;
+    }
+
+    private boolean awaitingTrailRemoval(Minecraft client) {
+        // 撤下光迹要等画出下一帧才看得到，回读拿到的是已画好的上一帧；软件渲染五刻内可能一帧都没画，旧画面会被当成残留。
+        // 所以在检查前一刻停下，读完一帧接着读下一帧，读到光迹没了再放行；等到上限还亮着，就交给后面的检查照旧报错。
+        if (ticks != REMOVAL_CHECK_TICK - 1) {
+            return false;
+        }
+        if (!UiChecks.framesRead()) {
+            removalWaited++;
+            return true;
+        }
+        if (trailPixels != 0 && removalWaited < REMOVAL_DEADLINE_TICKS) {
+            removalWaited++;
+            pixels(client, true, (bright, image) -> {
+                trailPixels = bright[1];
+                if (bright[1] != 0) {
+                    removalLitReads++;
+                }
+            });
+            return true;
+        }
+        // 留下等了多久、读到几回旧画面（光迹还亮着）和当时的帧率，以后再红可以分清是画得慢还是光迹真没撤下。
+        System.out.println("TRAIL_REMOVAL_WAIT ticks=" + removalWaited + " litReads=" + removalLitReads
+                + " fps=" + client.getFps());
+        return false;
     }
 
     private void pixels(Minecraft client, boolean brightOnly, BiConsumer<int[], NativeImage> result) {

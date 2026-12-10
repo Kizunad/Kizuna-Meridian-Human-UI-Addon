@@ -21,6 +21,12 @@ import static dev.kizuna.meridian.human.ui.smoke.UiChecks.*;
 final class BodyViewerJourney {
     private enum Stage { OPEN, SURFACE, SKELETON, MUSCLES, REAR_MUSCLE, ORGANS, REFRESH, OVERVIEW, ALL_ORGANS,
         MERIDIANS, ALL_MERIDIANS, CHECKBOXES, ASSEMBLY, EYE, CLOSE, DONE }
+    /** 器官层开出来后等这么多刻再点心脏，让这一层先画稳。 */
+    private static final int HEART_CLICK_TICK = 15;
+    /** 点下去以后至少等这么多刻才看相机：帧率够的机器上聚焦（0.65 秒）到这时已经走完。 */
+    private static final int FOCUS_SHORTEST_TICKS = 20;
+    /** 等相机停下的上限（二十秒）：聚焦只要画满七帧，再慢的软件渲染也到得了；到这里还在动就是相机真不停。 */
+    private static final int FOCUS_DEADLINE_TICKS = 400;
     private Stage stage = Stage.OPEN;
     private int ticks;
     private WindowKey window;
@@ -94,28 +100,38 @@ final class BodyViewerJourney {
                 next(Stage.ORGANS);
             }
             case ORGANS -> {
-                if (ticks == 15) {
+                if (ticks == HEART_CLICK_TICK) {
                     capture(client, "body-organs.png");
                     clickBody(client, module, "heart");
                 }
-                if (ticks == 35) {
-                    capture(client, "body-heart-focused.png");
-                    require(!module.panel().canvas().camera().moving(), "聚焦未完成");
-                    // 玩家转动视角后由服务端真实推送新版本；调试命令只用于触发一次正常身体事务。
-                    module.panel().canvas().camera().drag(20, 10);
-                    module.panel().canvas().camera().settle();
-                    yaw = module.panel().canvas().camera().yaw();
-                    pitch = module.panel().canvas().camera().pitch();
-                    revision = body(module).getRevision();
-                    var server = client.getSingleplayerServer();
-                    var playerId = client.player.getUUID();
-                    server.execute(() -> {
-                        // 与管理员在游戏中执行同一命令树；命令按来源玩家找到身体并走权威事务。
-                        var player = server.getPlayerList().getPlayer(playerId);
-                        server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER), "meridian qi fill");
-                    });
-                    next(Stage.REFRESH);
+                if (ticks < HEART_CLICK_TICK + FOCUS_SHORTEST_TICKS) {
+                    break;
                 }
+                int waited = ticks - HEART_CLICK_TICK;
+                if (module.panel().canvas().camera().moving()) {
+                    // 相机只在画布画出一帧时往前走，每帧最多算 0.1 秒：软件渲染一秒画不满聚焦要的帧数，
+                    // 数刻会误报，所以等相机真停；到上限还在动才是聚焦坏了。
+                    require(waited < FOCUS_DEADLINE_TICKS,
+                            "聚焦未完成：点心脏后 " + waited + " 刻相机还在动，帧率 " + client.getFps());
+                    break;
+                }
+                // 留下实际等了多久和当时的帧率，以后再红可以分清是画得慢还是相机不停。
+                System.out.println("BODY_VIEWER_FOCUS ticks=" + waited + " fps=" + client.getFps());
+                capture(client, "body-heart-focused.png");
+                // 玩家转动视角后由服务端真实推送新版本；调试命令只用于触发一次正常身体事务。
+                module.panel().canvas().camera().drag(20, 10);
+                module.panel().canvas().camera().settle();
+                yaw = module.panel().canvas().camera().yaw();
+                pitch = module.panel().canvas().camera().pitch();
+                revision = body(module).getRevision();
+                var server = client.getSingleplayerServer();
+                var playerId = client.player.getUUID();
+                server.execute(() -> {
+                    // 与管理员在游戏中执行同一命令树；命令按来源玩家找到身体并走权威事务。
+                    var player = server.getPlayerList().getPlayer(playerId);
+                    server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.OWNER), "meridian qi fill");
+                });
+                next(Stage.REFRESH);
             }
             case REFRESH -> {
                 if (body(module).getRevision() <= revision) {

@@ -32,6 +32,8 @@ final class ResponsiveJourney {
     private static final int TUTORIAL_CONFIRM_TICK = 55;
     private static final int MINIMIZE_TICK = 70;
     private static final int DETAILS_SCROLL = -30;
+    /** 等详情画到位的上限（十秒）：滚动只要画出一两帧就到位，再慢的软件渲染也到得了；到这里还没动就是滚动真坏了。 */
+    private static final int DETAILS_DEADLINE_TICKS = 200;
     private static final int HINT_RESERVED_HEIGHT = 24;
     private static final List<String> THEMES = List.of(
             BuiltinThemes.INK_JADE.id(), BuiltinThemes.XUAN_PAPER.id(), BuiltinThemes.XUAN_HUANG.id());
@@ -46,6 +48,7 @@ final class ResponsiveJourney {
     private UIComponent bodyRoot;
     private UIComponent breathingRoot;
     private int informationTop;
+    private int detailsWaited;
     private String originalTheme;
 
     boolean tick(Minecraft client, BodyUiModule module) throws Exception {
@@ -55,6 +58,9 @@ final class ResponsiveJourney {
         }
         inputs.check();
         if (!confirmStart(module)) {
+            return false;
+        }
+        if (awaitingDetailsFrame(client, module)) {
             return false;
         }
         int scenario = ticks / SCENARIO_TICKS;
@@ -84,6 +90,40 @@ final class ResponsiveJourney {
         breathingSession = breath.getSessionId();
         awaitingStart = false;
         return true;
+    }
+
+    private boolean awaitingDetailsFrame(Minecraft client, BodyUiModule module) {
+        // 滚动容器只在画出一帧时才挪详情，软件渲染的大窗口几刻内画不出一帧，数刻会误报。
+        // 所以滚轮前等上一组滚下去的位置画回开头，检查前等这次滚动显出来；到上限还没动就放行，让后面的检查照常报错。
+        int next = (ticks + 1) % SCENARIO_TICKS;
+        boolean resetPending = next == SCROLL_TICK && !detailsAtRest(module);
+        boolean scrollPending = next == SCROLL_CHECK_TICK && !detailsScrolled(module);
+        if ((resetPending || scrollPending) && detailsWaited < DETAILS_DEADLINE_TICKS) {
+            detailsWaited++;
+            return true;
+        }
+        if (detailsWaited > 0) {
+            // 留下等了多久和当时的帧率，以后再红可以分清是画得慢还是滚动不动。
+            System.out.println("RESPONSIVE_DETAILS_WAIT scenario=" + ticks / SCENARIO_TICKS + " step=" + next
+                    + " ticks=" + detailsWaited + " fps=" + client.getFps());
+            detailsWaited = 0;
+        }
+        return false;
+    }
+
+    private boolean detailsAtRest(BodyUiModule module) {
+        // 详情顶边不高于滚动区顶边，说明上一组滚下去的位置已经画回开头，这时记下的位置才能当滚轮前的基准。
+        var root = module.panel().root();
+        UIComponent details = root.childById(UIComponent.class, "information-scroll");
+        return root.childById(UIComponent.class, "information").y() >= details.y();
+    }
+
+    private boolean detailsScrolled(BodyUiModule module) {
+        // 详情本来就放得下，或者已经比滚轮前更靠上，才算真实滚轮读得到被裁掉的文字。
+        var root = module.panel().root();
+        UIComponent details = root.childById(UIComponent.class, "information-scroll");
+        UIComponent information = root.childById(UIComponent.class, "information");
+        return information.height() <= details.height() || information.y() < informationTop;
     }
 
     private void open(Minecraft client) {
@@ -121,10 +161,7 @@ final class ResponsiveJourney {
                     details.y() + details.height() / 2.0, 0, DETAILS_SCROLL);
         }
         if (step == SCROLL_CHECK_TICK) {
-            var root = module.panel().root();
-            UIComponent details = root.childById(UIComponent.class, "information-scroll");
-            UIComponent information = root.childById(UIComponent.class, "information");
-            require(information.height() <= details.height() || information.y() < informationTop, "窄窗口详情无法通过实际滚轮查看");
+            require(detailsScrolled(module), "窄窗口详情无法通过实际滚轮查看");
         }
         if (step == BODY_CAPTURE_TICK) {
             capture(client, "responsive-body-" + scenario + ".png");
