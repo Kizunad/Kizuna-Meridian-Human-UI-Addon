@@ -33,5 +33,8 @@
   "meridian_human_ui.settings.vitals.style.fill": "Bottom Fill",
   "meridian_human_ui.settings.vitals.style.fade": "Fade",
   "meridian_human_ui.settings.vitals.style.crack": "Cracks",
-  "meridian_human_ui.settings.vitals.style.hint": "Bottom Fill darkens the top half as HP drops, Fade tints and darkens the whole icon, and Cracks grow longer with damage; display only, applies right away, and rules stay the same."
+  "meridian_human_ui.settings.vitals.style.hint": "Bottom Fill darkens the top half as HP drops, Fade tints and darkens the whole icon, and Cracks grow longer with damage; display only, applies right away, and rules stay the same.",
+  "feature.meridian_ui.practice.title": "Middle Jiao",
+  "feature.meridian_human_ui.reserves.title": "Wall reserves",
+  "feature.meridian_human_ui.reserves.category": "Cultivation"
 }
