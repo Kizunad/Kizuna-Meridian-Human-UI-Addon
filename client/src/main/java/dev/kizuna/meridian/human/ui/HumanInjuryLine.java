@@ -35,6 +35,8 @@ final class HumanInjuryLine {
         return effects.stream()
                 .flatMap(effect -> effect.getEffect().unwrapKey().stream()
                         .filter(key -> key.identifier().getNamespace().equals(NAMESPACE))
+                        // 衰老也是治疗附属挂的，但不是伤，不进这一行；它的说明在状态栏悬停里。
+                        .filter(key -> !key.identifier().getPath().equals(AgingNote.PATH))
                         .map(key -> new Sign(key.identifier().getPath(), effect.getAmplifier())))
                 .sorted(Comparator.comparing(Sign::path))
                 .toList();

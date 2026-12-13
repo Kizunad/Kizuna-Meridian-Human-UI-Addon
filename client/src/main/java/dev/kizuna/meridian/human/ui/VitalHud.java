@@ -59,6 +59,7 @@ public final class VitalHud implements ClientModInitializer {
         // 图标排在聊天之后画：新消息淡出的那十来秒会伸到红心上面，图标要压在它上头，伤势不能被字盖住。
         // 聊天输入框打开时聊天由聊天界面自己画，界面在整个 HUD 之上，那时照旧是聊天在上。
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, ELEMENT, this::extract);
+        AgingNote.register();
         for (VitalSigns.Spot spot : VitalSigns.Spot.values()) {
             textures.put(spot, new HudIconTexture("vital_" + spot.id));
         }
