@@ -33,7 +33,7 @@ public class HumanOpeningGuideTest {
         assertTrue(guide.contains(seconds(conditions.getIntakes(0).getWindowMillis()) + " 秒没纳入新的灵气"));
         assertTrue(rule.getContinuousHold());
         assertTrue(guide.contains("暂停以后要从头再来"));
-        assertTrue(guide.contains("每秒耗 " + rule.getHoldQiPerSecond() + " 元真元"));
+        assertTrue(guide.contains("每秒耗 " + rule.getHoldQiPerSecond() + " 真元"));
     }
 
     private static String seconds(long millis) {

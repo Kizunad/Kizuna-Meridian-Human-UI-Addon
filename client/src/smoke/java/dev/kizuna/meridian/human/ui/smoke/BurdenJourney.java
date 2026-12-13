@@ -45,11 +45,11 @@ final class BurdenJourney {
     private static final long WORLD_SEED = 5;
     private static final int FIRST_MAIN_SLOT = 9;
     private static final int SUMMARY_LINE = 2;
-    private static final String EMPTY = "负重：0.0 / 224 kg · 轻（实重 0.0 kg）";
+    private static final String EMPTY = "负重：0.0 / 224 千克 · 轻载（总重 0.0 千克）";
     // 主库存 35 块石头：实重 35 kg，折算 70 kg，正好进「重」。
-    private static final String HEAVY = "负重：70.0 / 224 kg · 重（实重 35.0 kg）";
+    private static final String HEAVY = "负重：70.0 / 224 千克 · 重载（总重 35.0 千克）";
     // 主库存 64 + 48 块石头：实重 112 kg，折算 224 kg，正好到上限。
-    private static final String OVERLOADED = "负重：224.0 / 224 kg · 超载（实重 112.0 kg）";
+    private static final String OVERLOADED = "负重：224.0 / 224 千克 · 超载（总重 112.0 千克）";
     private enum Stage { CREATE, UNLOCK, CLEAR, EMPTY, HEAVY, HOVER, OVERLOADED, DONE }
     private Stage stage = Stage.CREATE;
     private int totalTicks;

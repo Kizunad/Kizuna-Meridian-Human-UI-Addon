@@ -78,13 +78,13 @@ final class CultivationGauges {
         var state = view.state();
         var cargo = view.batch();
         batch.tooltip(Component.literal(String.format(Locale.ROOT,
-                "本圈真元 %.2f 元\n密度 %.4f\n已完成 %d 圈\n已过 %d/%d 关",
+                "本圈真元 %.2f 真元\n密度 %.4f\n已完成 %d 圈\n已过 %d/%d 关",
                 cargo.amount(), cargo.density(), state.getLaps(),
                 Math.min(CultivationView.GATE_COUNT, state.getGateIndex()), CultivationView.GATE_COUNT)));
         gate.tooltip(Component.literal("关口合圈变绿时按空格；吸气时等待。\n红色时冲关会撞回并耗精力。\n"
                 + view.automaticNote()));
         thrust.tooltip(Component.literal("按住 G 增加推力，松开减速。保持在两条刻线之间。\n"
-                + "过高推力会损伤经脉；自动模式由服务端维持推力。"));
+                + "推力过高会损伤经脉；选择自动模式时，会自动保持合适的推力。"));
         footer.tooltip(Component.literal("拖动旋转 · 滚轮缩放 · 中键复位\n关闭窗口会停止周天。\n"
                 + state.getReason()));
     }
@@ -154,7 +154,7 @@ final class CultivationGauges {
             }
             var batch = view.batch();
             int top = captionTop();
-            caption(context, String.format(Locale.ROOT, "在途 %.2f 元", batch.amount()), top, ThemeTokens.TEXT);
+            caption(context, String.format(Locale.ROOT, "在途 %.2f 真元", batch.amount()), top, ThemeTokens.TEXT);
             caption(context, "周天 " + state.getLaps() + " 圈", top + DETAIL_GAP, ThemeTokens.MUTED_TEXT);
             if (width >= COMPACT_WIDTH) {
                 bar(context, SECOND_DETAIL_TOP, batch.progress());

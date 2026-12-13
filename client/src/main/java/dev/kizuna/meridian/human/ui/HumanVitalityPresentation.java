@@ -19,8 +19,8 @@ final class HumanVitalityPresentation {
             Realm.WANDERING_QI, "游炁", Realm.TRUE_QI, "真炁", Realm.ESSENCE_TRANSFORMATION, "化元",
             Realm.ESSENCE_CONDENSATION, "凝元", Realm.HEAVENLY_PATTERN, "天纹", Realm.VOID_TRANSFORMATION, "化虚");
     private static final String REALM_HOVER = "境界决定能开哪些经脉、能用哪些功法。";
-    private static final String WANDERING_HOVER = "\n游炁境的经脉全开且完好、周天运转着、炼出的真炁和外壁储备都够了，中焦窗口里会出现「突破真炁」。";
-    private static final String LIFESPAN_HOVER = "左边是年龄，随游戏时间增长；右边是剩下的寿元。\n每次死后重生折损一年寿元；寿元耗尽，寿终而死。";
+    private static final String WANDERING_HOVER = "\n周天八脉全部开通完好、中焦周天正在运转，同时提纯真炁和外壁储备都足够时，经脉窗口模型下方的操作队列里会出现「突破至真炁境」。";
+    private static final String LIFESPAN_HOVER = "左边是年龄，随游戏时间增长；右边是剩下的寿元。\n每次死亡重生都会减少一年寿元；寿元归零时角色死亡。";
 
     private HumanVitalityPresentation() {
         // 单位换算属于人体展示，不让通用 UI 解释生理时间。
@@ -64,7 +64,7 @@ final class HumanVitalityPresentation {
                 - vitality.getAgeSeconds() - vitality.getSpentLifespanSeconds());
         long age = (long) Math.floor(vitality.getAgeSeconds() / SECONDS_PER_YEAR);
         long remaining = (long) Math.floor(remainingSeconds / SECONDS_PER_YEAR);
-        return String.format(Locale.ROOT, "%s · %d/%d 年", REALMS.getOrDefault(body.getRealm(), "未知"), age,
+        return String.format(Locale.ROOT, "%s · %d/%d 岁", REALMS.getOrDefault(body.getRealm(), "未知"), age,
                 remaining);
     }
 

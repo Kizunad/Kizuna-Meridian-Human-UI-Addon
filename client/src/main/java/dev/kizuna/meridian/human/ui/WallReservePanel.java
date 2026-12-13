@@ -75,9 +75,9 @@ final class WallReservePanel {
     private String actionLabel() {
         // 运行反馈来自服务端，同一请求尚未确认时不伪造已开始状态。
         if (view != null && view.state().getMobilizing()) {
-            return "停止使用";
+            return "停止释放";
         }
-        return "使用";
+        return "释放外壁真元";
     }
 
     private boolean canAct() {

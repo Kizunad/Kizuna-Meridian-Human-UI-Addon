@@ -79,7 +79,7 @@ final class HumanInspection {
                 if (action.isEmpty()) {
                     action = "空闲";
                 }
-                return o.name() + " " + number(o.buffer()) + " 元 " + action;
+                return o.name() + " " + number(o.buffer()) + " 真元 " + action;
             }).toList();
         };
     }

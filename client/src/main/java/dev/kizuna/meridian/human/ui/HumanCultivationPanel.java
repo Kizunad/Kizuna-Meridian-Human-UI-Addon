@@ -37,7 +37,7 @@ public final class HumanCultivationPanel implements MeridianSceneExtension {
         if (dev.kizuna.meridian.progression.client.ClientProgression.canUseMiddleJiao()) {
             return "";
         }
-        return "还没使用过「中焦残卷」。它在沙漠神殿和丛林神庙的箱子里；找到后右键一次，即可开始周天与自动修炼，无须看完。";
+        return "还没使用过「中焦残卷」。它在沙漠神殿和丛林神庙的箱子里；找到后右键一次，即可开始中焦周天与自动修炼，不用看完。";
     }
 
     @Override
@@ -80,13 +80,13 @@ public final class HumanCultivationPanel implements MeridianSceneExtension {
     static String burdenReading(Optional<BurdenView> reading) {
         // 负重独立同步：第一份读数到达前写「待同步」，算不出时写「未知」，都不显示成 0。
         if (reading.isEmpty()) {
-            return "负 待同步";
+            return "负重 待同步";
         }
         if (!reading.get().available()) {
-            return "负 未知";
+            return "负重 未知";
         }
         String load = CompactNumbers.whole(reading.get().effectiveGrams() / GRAMS_PER_KG);
-        return "负 " + load + "/" + CompactNumbers.whole(BurdenReadout.limitKilograms(reading.get()));
+        return "负重 " + load + "/" + CompactNumbers.whole(BurdenReadout.limitKilograms(reading.get()));
     }
 
     @Override
@@ -151,13 +151,13 @@ public final class HumanCultivationPanel implements MeridianSceneExtension {
                 || !state.getBreakthroughAvailable() && !state.getBreakthrough()) {
             return List.of();
         }
-        String label = "突破真炁";
+        String label = "突破至真炁境";
         if (state.getBreakthrough()) {
             label = "正在突破";
         }
         var icon = Identifier.fromNamespaceAndPath("meridian_ui", "textures/gui/actions/breakthrough.png");
         var action = new MeridianAction("meridian-breakthrough", label, icon,
-                "候选与外壁储备已满足突破条件。保持周天运转，突破会持续消耗外壁真元。",
+                "真元密度与外壁储备已满足突破条件。保持周天运转，突破会持续消耗外壁真元。",
                 () -> CultivationActions.send(body, Operation.START_BREAKTHROUGH));
         return List.of(action);
     }

@@ -30,9 +30,9 @@ public class HumanVitalityPresentationTest {
         var wandering = BodySnapshot.newBuilder().setRealm(Realm.WANDERING_QI).build();
         var lines = HumanVitalityPresentation.lines(wandering);
         assertEquals("境界：游炁", lines.get(0).getString());
-        assertTrue(hover(lines.get(0)).contains("突破真炁"));
+        assertTrue(hover(lines.get(0)).contains("突破至真炁境"));
         assertEquals(HumanVitalityPresentation.summary(wandering), lines.get(1).getString());
-        assertTrue(hover(lines.get(1)).contains("折损一年"));
+        assertTrue(hover(lines.get(1)).contains("减少一年"));
 
         var trueQi = HumanVitalityPresentation.lines(wandering.toBuilder().setRealm(Realm.TRUE_QI).build());
         assertEquals("境界：真炁", trueQi.get(0).getString());

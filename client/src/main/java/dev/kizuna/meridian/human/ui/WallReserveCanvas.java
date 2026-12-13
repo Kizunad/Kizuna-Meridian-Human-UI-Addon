@@ -68,8 +68,8 @@ final class WallReserveCanvas extends BaseUIComponent {
         }
         view = next;
         tooltip(Component.literal(String.format(Locale.ROOT,
-                "全身外壁：%.2f 元\n占用体积：%.2f / %.2f\n比例按各份真元量 ÷ 密度累计。\n"
-                        + "剖面为全身储备示意，不对应某条经脉。", next.amount(), next.volume(), next.capacity())));
+                "全身外壁：%.2f 真元\n占用体积：%.2f / %.2f\n占比取决于各份真元的量与密度。\n"
+                        + "剖面仅作全身储备示意，不对应单条经脉。", next.amount(), next.volume(), next.capacity())));
     }
 
     @Override
@@ -92,9 +92,9 @@ final class WallReserveCanvas extends BaseUIComponent {
         caption(graphics, String.format(Locale.ROOT, "全身外壁  %.1f%%", view.fraction() * PERCENT),
                 0, ThemeTokens.TEXT);
         caption(graphics, "内腔", IMAGE_TOP + size / 2 - LINE_HEIGHT, ThemeTokens.TEXT);
-        caption(graphics, String.format(Locale.ROOT, "%.1f 元", view.lumen()),
+        caption(graphics, String.format(Locale.ROOT, "%.1f 真元", view.lumen()),
                 IMAGE_TOP + size / 2, ThemeTokens.MUTED_TEXT);
-        caption(graphics, String.format(Locale.ROOT, "外壁储备  %.2f 元", view.amount()),
+        caption(graphics, String.format(Locale.ROOT, "外壁储备  %.2f 真元", view.amount()),
                 IMAGE_TOP + size + EDGE, ThemeTokens.TEXT);
     }
 

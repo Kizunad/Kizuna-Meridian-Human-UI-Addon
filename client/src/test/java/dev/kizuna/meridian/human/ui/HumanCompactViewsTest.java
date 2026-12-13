@@ -113,7 +113,7 @@ public class HumanCompactViewsTest {
     public void dollListsWoundsWorstFirstAndColoursThreeLevels() {
         var probe = SummaryProbe.reference();
         HumanCompactViews.doll(probe, designWounds());
-        assertEquals(List.of("左前臂 3", "右小腿 9", "胸 31", "余十四处无伤"), probe.lines());
+        assertEquals(List.of("左前臂 3", "右小腿 9", "胸 31", "无伤十四处"), probe.lines());
         assertClean(probe, HumanCompactViews.DOLL);
         var fills = fills(probe);
         assertEquals("每个部位一格", PARTS, fills.size());
@@ -140,7 +140,7 @@ public class HumanCompactViewsTest {
 
         var grazed = SummaryProbe.reference();
         HumanCompactViews.doll(grazed, hurt(healthy(), "left_forearm", FOREARM_LIMIT - 0.01));
-        assertEquals(List.of("左前臂 11", "余十六处无伤"), grazed.lines());
+        assertEquals(List.of("左前臂 11", "无伤十六处"), grazed.lines());
 
         var unhurt = SummaryProbe.reference();
         HumanCompactViews.doll(unhurt, healthy());
@@ -178,19 +178,19 @@ public class HumanCompactViewsTest {
                 muscle("右股直肌", "right_thigh", -1), muscle("膈肌", "chest", 3));
         var probe = SummaryProbe.reference();
         HumanCompactViews.muscles(probe, HumanCompactViews.MUSCLES, muscles);
-        assertEquals(List.of("肌 左肱二头肌 | 58.4 J", "左臂 | 39%", "右臂 | 0%", "左腿 | 5%", "右腿 | 0%"),
+        assertEquals(List.of("肌肉 左肱二头肌 | 58.4 J", "左臂 | 39%", "右臂 | 0%", "左腿 | 5%", "右腿 | 0%"),
                 probe.lines());
         assertClean(probe, HumanCompactViews.MUSCLES);
 
         var exhausted = SummaryProbe.reference();
         var worst = List.of(muscle("左拇对掌肌", "left_hand", LARGE), muscle("右趾短屈肌", "right_foot", LARGE));
         HumanCompactViews.muscles(exhausted, HumanCompactViews.MUSCLES, worst);
-        assertEquals("肌 左拇对掌肌 | 9999 J", exhausted.lines().getFirst());
+        assertEquals("肌肉 左拇对掌肌 | 9999 J", exhausted.lines().getFirst());
         assertClean(exhausted, HumanCompactViews.MUSCLES);
 
         var waiting = SummaryProbe.reference();
         HumanCompactViews.muscles(waiting, HumanCompactViews.MUSCLES, List.of(muscle("膈肌", "chest", -1)));
-        assertEquals("肌 —", waiting.lines().getFirst());
+        assertEquals("肌肉 —", waiting.lines().getFirst());
     }
 
     private static List<HumanInspection.Organ> organs(int busy, int processing) {
@@ -215,18 +215,18 @@ public class HumanCompactViewsTest {
     public void organsListOnlyActiveOnesByDefault() {
         var probe = SummaryProbe.reference();
         HumanCompactViews.activeOrgans(probe, HumanCompactViews.ORGANS_ACTIVE, organs(2, 1));
-        assertEquals(List.of("器 余 13 个空闲", "左眼 | 13.5 元", "脑 | 12.5 元"), probe.lines());
+        assertEquals(List.of("器官 余 13 个空闲", "左眼 | 13.5 真元", "脑 | 12.5 真元"), probe.lines());
         assertClean(probe, HumanCompactViews.ORGANS_ACTIVE);
         assertEquals("正在加工的排前面，方块用进度色", probe.color(ThemeTokens.PROGRESS_FILL),
                 probe.blocks().getFirst().color());
 
         var idle = SummaryProbe.reference();
         HumanCompactViews.activeOrgans(idle, HumanCompactViews.ORGANS_ACTIVE, organs(0, 0));
-        assertEquals(List.of("器 全部空闲"), idle.lines());
+        assertEquals(List.of("器官 全部空闲"), idle.lines());
 
         var crowded = SummaryProbe.reference();
         HumanCompactViews.activeOrgans(crowded, HumanCompactViews.ORGANS_ACTIVE, organs(15, 0));
-        assertEquals(List.of("器 ", "脑 | 12.5 元", "左眼 | 13.5 元", "右眼 | 14.5 元", "另 12 个有活动"),
+        assertEquals(List.of("器官 ", "脑 | 12.5 真元", "左眼 | 13.5 真元", "右眼 | 14.5 真元", "另 12 个活跃"),
                 crowded.lines());
         assertClean(crowded, HumanCompactViews.ORGANS_ACTIVE);
     }
@@ -263,14 +263,14 @@ public class HumanCompactViewsTest {
     public void practiceShowsBrainReadingBesideItsLabel() {
         var probe = SummaryProbe.reference();
         HumanCompactViews.practice(probe, HumanCompactViews.PRACTICE, practising(3, 0.99, 0.42, 0.63));
-        assertEquals(List.of("焦 在途 | 0.42 元", "周天 3 圈 | 脑 99%"), probe.lines());
+        assertEquals(List.of("中焦 在途 | 0.42 真元", "周天 3 圈 | 脑力 99%"), probe.lines());
         assertClean(probe, HumanCompactViews.PRACTICE);
         var fill = probe.blocks().getLast();
-        assertEquals("在途下面的条按这一批走了多少", 63, fill.right() - fill.left());
+        assertEquals("在途下面的条按这一批走了多少", 76, fill.right() - fill.left());
 
         var longest = SummaryProbe.reference();
         HumanCompactViews.practice(longest, HumanCompactViews.PRACTICE, practising((int) LARGE, 1, LARGE, 1));
-        assertEquals(List.of("焦 在途 | 9999 元", "周天 9999 圈 | 脑 100%"), longest.lines());
+        assertEquals(List.of("中焦 在途 | 9999 真元", "周天 9999 圈 | 脑力 100%"), longest.lines());
         assertClean(longest, HumanCompactViews.PRACTICE);
     }
 
@@ -288,15 +288,15 @@ public class HumanCompactViewsTest {
     @Test
     public void overviewLineFitsItsWindowAtFullTextSize() {
         String young = HumanVitalityPresentation.compact(aged(18.6, 81.2));
-        assertEquals("游炁 · 18/62 年", young);
-        assertEquals("负 18/224", HumanCultivationPanel.burdenReading(Optional.of(carrying(18_400))));
-        assertEquals("负 待同步", HumanCultivationPanel.burdenReading(Optional.empty()));
+        assertEquals("游炁 · 18/62 岁", young);
+        assertEquals("负重 18/224", HumanCultivationPanel.burdenReading(Optional.of(carrying(18_400))));
+        assertEquals("负重 待同步", HumanCultivationPanel.burdenReading(Optional.empty()));
         var unavailable = new BurdenView(false /* available */, 0, 0, OVERLOAD, REFERENCE_KG, OVERLOAD);
-        assertEquals("负 未知", HumanCultivationPanel.burdenReading(Optional.of(unavailable)));
+        assertEquals("负重 未知", HumanCultivationPanel.burdenReading(Optional.of(unavailable)));
         var heaviest = new BurdenView(true /* available */, 9_999_000, 9_999_000, 1, 9999, 2);
         String longest = HumanVitalityPresentation.compact(aged(999, 1998)) + " · "
                 + HumanCultivationPanel.burdenReading(Optional.of(heaviest));
-        assertEquals("游炁 · 999/999 年 · 负 9999/9999", longest);
+        assertEquals("游炁 · 999/999 岁 · 负重 9999/9999", longest);
         int width = SummaryProbe.referenceWidth(longest);
         assertTrue("概况最长 " + width, width <= MeridianSceneExtension.OVERVIEW_WIDTH);
     }

@@ -61,7 +61,7 @@ public class HumanOpeningDemoTest {
                 .contains(seconds(conditions.getIntakes(0).getWindowMillis()) + " 秒没纳入新的灵气"));
         assertTrue(rule.getContinuousHold());
         assertTrue(detail(words, "notes").contains("得从头再来"));
-        assertTrue(detail(words, "notes").contains("每秒会耗掉 " + rule.getHoldQiPerSecond() + " 元真元"));
+        assertTrue(detail(words, "notes").contains("每秒会耗掉 " + rule.getHoldQiPerSecond() + " 真元"));
     }
 
     @Test

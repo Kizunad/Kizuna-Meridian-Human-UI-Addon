@@ -10,7 +10,7 @@ import java.util.Optional;
 /** 检视摘要里的负重一行：数和文字都来自负重附属，这里只挂到界面上，不重算。 */
 final class HumanBurdenLine {
     static final String WAITING = "负重：等待同步";
-    private static final String WAITING_HOVER = "服务端的负重读数还没到。";
+    private static final String WAITING_HOVER = "负重数值尚未读取完成，请稍候。";
 
     private HumanBurdenLine() {
         // 只有静态入口。

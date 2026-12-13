@@ -190,19 +190,19 @@ final class CultivationView {
             case IDLE -> "开始后运转周天";
             case TRAVELLING -> "真元在途";
             case INHALE -> "吸气 · 等待";
-            case EARLY -> "等待合圈";
+            case EARLY -> "等待重合";
             case READY -> "空格  冲关";
             case LATE -> "等待下一拍";
             case HIT -> "已通过";
             case MISS -> "冲关未中";
-            case CLEARED -> "本圈收束";
+            case CLEARED -> "本圈结束";
         };
     }
 
     String automaticNote() {
         // 自动代价常显，暂停、恢复和效率均使用服务端已经下发的参数。
         if (state.getSchemaVersion() == 0) {
-            return "耗脑耐力，不耗精力\n耐力不足暂停\n效率低于手动";
+            return "耗脑耐力，不耗精力\n脑耐力不足暂停\n效率低于手动";
         }
         return String.format(Locale.ROOT, "低于 %.0f%% 暂停\n恢复至 %.0f%% 继续\n效率 %.0f%% · 不耗精力",
                 state.getAutomaticMinimumStaminaRatio() * PERCENT,

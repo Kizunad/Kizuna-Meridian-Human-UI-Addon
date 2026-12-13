@@ -453,7 +453,7 @@ final class CultivationJourney {
                 .filter(item -> item.getCondition() != MeridianCondition.MERIDIAN_CONDITION_UNSPECIFIED
                         && item.getCondition() != MeridianCondition.INTACT)
                 .count();
-        return String.format(java.util.Locale.ROOT, "%s：%s（候选 %.2f 元，外壁 %.2f 元，运转 %s，自动 %s，受损周天经脉 %d 条，脑耐力 %.3f）",
+        return String.format(java.util.Locale.ROOT, "%s：%s（候选 %.2f 真元，外壁 %.2f 真元，运转 %s，自动 %s，受损周天经脉 %d 条，脑耐力 %.3f）",
                 title, state.getReason(), candidates(), wall(), state.getRunning(), state.getAutomatic(), damaged, brainRatio());
     }
 

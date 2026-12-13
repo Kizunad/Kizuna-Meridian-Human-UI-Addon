@@ -33,13 +33,13 @@ final class HumanCompactViews {
     static final CompactVariant TABLE =
             new CompactVariant("body_table", NAME_KEY + "body_table", 140, TABLE_ROW * TABLE_ROWS - 1);
     static final CompactVariant MUSCLES =
-            new CompactVariant("muscles", NAME_KEY + "muscles", 100, LINE * SUMMARY_LINES);
+            new CompactVariant("muscles", NAME_KEY + "muscles", 120, LINE * SUMMARY_LINES);
     static final CompactVariant ORGANS_ACTIVE =
             new CompactVariant("organs_active", NAME_KEY + "organs_active", 100, LINE * SUMMARY_LINES);
     static final CompactVariant ORGANS_ALL =
             new CompactVariant("organs_all", NAME_KEY + "organs_all", 194, LINE * SUMMARY_LINES);
     static final CompactVariant PRACTICE =
-            new CompactVariant("practice", NAME_KEY + "practice", 100, CompactSummary.METER_HEIGHT);
+            new CompactVariant("practice", NAME_KEY + "practice", 120, CompactSummary.METER_HEIGHT);
 
     /** 人形里一个部位的格子，坐标是人形左上角起的 GUI 像素。 */
     private record Mark(String part, int x, int y, int width, int height) { }
@@ -177,7 +177,7 @@ final class HumanCompactViews {
             var runs = List.of(main(canvas, shortName(part) + " "), accent(canvas, reading(part)));
             CompactSummary.left(canvas, LIST_LEFT, line * LINE, runs);
         }
-        String rest = "余" + CompactNumbers.chinese(parts.size() - wounds.size()) + "处无伤";
+        String rest = "无伤" + CompactNumbers.chinese(parts.size() - wounds.size()) + "处";
         if (wounds.size() > listed) {
             rest = "另" + CompactNumbers.chinese(wounds.size() - listed) + "处有伤";
         } else if (wounds.size() == parts.size()) {
@@ -233,7 +233,7 @@ final class HumanCompactViews {
         // 第一行是最累的一块肌肉；下面每条肢体一行，条长是这条肢体所有肌肉的疲劳占它们容量之和的比例。
         var measured = muscles.stream().filter(muscle -> muscle.fatigue() >= 0).toList();
         var tired = measured.stream().max(Comparator.comparingDouble(HumanInspection.Muscle::ratio));
-        var head = new ArrayList<Run>(List.of(main(canvas, "肌 ")));
+        var head = new ArrayList<Run>(List.of(main(canvas, "肌肉 ")));
         if (tired.isPresent()) {
             head.add(dim(canvas, tired.get().name()));
             String fatigue = CompactNumbers.coarse(tired.get().fatigue()) + " J";
@@ -279,7 +279,7 @@ final class HumanCompactViews {
                 .sorted(Comparator.comparing(organ -> organ.process().isEmpty()))
                 .toList();
         int idle = organs.size() - busy.size();
-        var head = new ArrayList<Run>(List.of(main(canvas, "器 ")));
+        var head = new ArrayList<Run>(List.of(main(canvas, "器官 ")));
         if (busy.isEmpty()) {
             head.add(dim(canvas, "全部空闲"));
         } else if (idle > 0) {
@@ -294,11 +294,11 @@ final class HumanCompactViews {
             var organ = busy.get(index);
             int y = (index + 1) * LINE;
             organName(canvas, 0, y, organ);
-            String buffer = CompactNumbers.coarse(organ.buffer()) + " 元";
+            String buffer = CompactNumbers.coarse(organ.buffer()) + " 真元";
             CompactSummary.right(canvas, variant.width(), y, main(canvas, buffer));
         }
         if (busy.size() > listed) {
-            String more = "另 " + (busy.size() - listed) + " 个有活动";
+            String more = "另 " + (busy.size() - listed) + " 个活跃";
             CompactSummary.left(canvas, 0, (listed + 1) * LINE, List.of(dim(canvas, more)));
         }
     }
@@ -335,10 +335,10 @@ final class HumanCompactViews {
         // 条长是这一批真元在周天里走了多少。
         var state = CultivationActions.state(body);
         var batch = CultivationView.batch(CultivationView.transit(body));
-        var head = List.of(main(canvas, "焦 "), dim(canvas, "在途"));
-        var amount = main(canvas, CompactNumbers.fine(batch.amount()) + " 元");
+        var head = List.of(main(canvas, "中焦 "), dim(canvas, "在途"));
+        var amount = main(canvas, CompactNumbers.fine(batch.amount()) + " 真元");
         var laps = dim(canvas, "周天 " + CompactNumbers.whole(state.getLaps()) + " 圈");
-        var brain = dim(canvas, "脑 " + CompactNumbers.percent(state.getBrainStaminaRatio()));
+        var brain = dim(canvas, "脑力 " + CompactNumbers.percent(state.getBrainStaminaRatio()));
         CompactSummary.meter(canvas, variant, new CompactSummary.Meter(head, amount, batch.progress(), laps, brain));
     }
 }

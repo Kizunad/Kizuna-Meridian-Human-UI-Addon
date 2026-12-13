@@ -20,13 +20,13 @@ public class HumanBurdenLineTest {
     public void showsWeightLimitAndTierWithExtraLegWorkOnHover() {
         // 主库存 9 kg 石头折算成 18 kg 负重，倍率 1 + 18/70。
         Component line = HumanBurdenLine.of(Optional.of(view(9_000, 18_000)));
-        assertEquals("负重：18.0 / 224 kg · 轻（实重 9.0 kg）", line.getString());
+        assertEquals("负重：18.0 / 224 千克 · 轻载（总重 9.0 千克）", line.getString());
         String hover = hover(line);
-        assertTrue(hover, hover.contains("现在走、跑时腿多累 26%"));
-        assertTrue(hover, hover.contains("不到 35 kg 轻，不到 70 kg 中，不到 224 kg 重，再多超载"));
+        assertTrue(hover, hover.contains("当前行走与奔跑的腿部疲劳增加 26%"));
+        assertTrue(hover, hover.contains("不到 35 千克 轻载，不到 70 千克 适中，不到 224 千克 重载，再多超载"));
         // 70 kg 正好进「重」这一档，224 kg 正好超载。
-        assertEquals("负重：70.0 / 224 kg · 重（实重 35.0 kg）", HumanBurdenLine.of(Optional.of(view(35_000, 70_000))).getString());
-        assertEquals("负重：224.0 / 224 kg · 超载（实重 112.0 kg）",
+        assertEquals("负重：70.0 / 224 千克 · 重载（总重 35.0 千克）", HumanBurdenLine.of(Optional.of(view(35_000, 70_000))).getString());
+        assertEquals("负重：224.0 / 224 千克 · 超载（总重 112.0 千克）",
                 HumanBurdenLine.of(Optional.of(view(112_000, 224_000))).getString());
     }
 
@@ -35,11 +35,11 @@ public class HumanBurdenLineTest {
         // 算不出时说按哪一档计；读数还没到时说在等。
         var unavailable = new BurdenView(false, 0, 0, OVERLOAD, REFERENCE_KG, OVERLOAD);
         Component line = HumanBurdenLine.of(Optional.of(unavailable));
-        assertEquals("负重：算不出 · 按超载计", line.getString());
-        assertTrue(hover(line), hover(line).contains("腿多累 320%"));
+        assertEquals("负重：无法计算 · 按超载计算", line.getString());
+        assertTrue(hover(line), hover(line).contains("腿部疲劳增加 320%"));
         Component waiting = HumanBurdenLine.of(Optional.empty());
         assertEquals("负重：等待同步", waiting.getString());
-        assertEquals("服务端的负重读数还没到。", hover(waiting));
+        assertEquals("负重数值尚未读取完成，请稍候。", hover(waiting));
     }
 
     @Test

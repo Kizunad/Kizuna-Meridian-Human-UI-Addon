@@ -13,7 +13,7 @@ import static org.junit.Assert.assertTrue;
 
 /** 新版体表窗口的正文：受伤几处就列几行，每行有「当前/上限」和一条 HP 条；人形按三档伤势上色。 */
 public class HumanSurfaceReadoutTest {
-    private static final String VITALITY = "游炁 · 18/62 年";
+    private static final String VITALITY = "游炁 · 18/62 岁";
     private static final int LIST_WIDTH = 96;
     private static final int PARTS = 17;
     private static final int WELL_BLOCKS = 2;

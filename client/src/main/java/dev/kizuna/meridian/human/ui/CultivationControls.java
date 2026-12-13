@@ -183,7 +183,7 @@ final class CultivationControls extends FlowLayout implements Session {
 
     private String motionLabel() {
         // 减少动态时保留静态路线和关口颜色。
-        String mode = EffectSettings.reducedMotion() ? "静态" : "动态";
+        String mode = EffectSettings.reducedMotion() ? "静态光点" : "动态光点";
         return mode + " " + EffectSettings.particleLimit();
     }
 

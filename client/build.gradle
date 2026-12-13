@@ -103,18 +103,12 @@ loom {
 }
 afterEvaluate {
     tasks.named('runSmoke') {
-        def vitals = providers.gradleProperty('vitalsSmoke').getOrElse('false')
-        def options = layout.projectDirectory.file('build/smoke/options.txt').asFile
+        def options = layout.projectDirectory.file(providers.gradleProperty('smokeRunDir').getOrElse('build/smoke') + '/options.txt').asFile
         doFirst {
-            // 要害图标验收以简体中文启动，截到的设置页才是玩家看到的字；4903 是 26.2 的数据版本，免得选项走升级。
-            // 别的冒烟照旧用缺省选项：上一次要害验收留下的中文选项先删掉，让客户端自己重建。
-            if (vitals == 'true') {
-                options.parentFile.mkdirs()
-                options.text = 'version:4903\nlang:zh_cn\nonboardAccessibility:false\ntutorialStep:none\n' +
-                        'renderDistance:5\nsimulationDistance:5\n'
-            } else if (options.exists() && options.text.contains('lang:zh_cn')) {
-                options.delete()
-            }
+            // 冒烟按中文界面找按钮、对文字，一律以简体中文启动；4903 是 26.2 的数据版本，免得选项走升级。
+            options.parentFile.mkdirs()
+            options.text = 'version:4903\nlang:zh_cn\nonboardAccessibility:false\ntutorialStep:none\n' +
+                    'renderDistance:5\nsimulationDistance:5\n'
         }
     }
 }

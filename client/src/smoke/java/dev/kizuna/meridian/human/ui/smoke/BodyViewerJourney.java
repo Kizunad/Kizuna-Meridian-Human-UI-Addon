@@ -159,8 +159,8 @@ final class BodyViewerJourney {
                     clickBody(client, module, organ.getTargetId());
                     List<String> information = BodyInformation.lines(body(module), organ);
                     require(information.contains("器官：" + organ.getDisplayName())
-                            && information.stream().anyMatch(line -> line.startsWith("缓存："))
-                            && information.stream().anyMatch(line -> line.startsWith("加工：")),
+                            && information.stream().anyMatch(line -> line.startsWith("暂存："))
+                            && information.stream().anyMatch(line -> line.contains("加工：")),
                             "器官选择没有显示对应状态：" + organ.getTargetId());
                 }
                 module.panel().layer("meridians");
