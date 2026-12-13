@@ -19,7 +19,7 @@ final class HumanVitalityPresentation {
             Realm.WANDERING_QI, "游炁", Realm.TRUE_QI, "真炁", Realm.ESSENCE_TRANSFORMATION, "化元",
             Realm.ESSENCE_CONDENSATION, "凝元", Realm.HEAVENLY_PATTERN, "天纹", Realm.VOID_TRANSFORMATION, "化虚");
     private static final String REALM_HOVER = "境界决定能开哪些经脉、能用哪些功法。";
-    private static final String WANDERING_HOVER = "\n周天八脉全部开通完好、中焦周天正在运转，同时提纯真炁和外壁储备都足够时，经脉窗口模型下方的操作队列里会出现「突破至真炁境」。";
+    private static final String WANDERING_HOVER = "\n周天八脉全部开通完好、中焦周天正在运转，同时提纯真元和外壁储备都足够时，经脉窗口模型下方的操作队列里会出现「突破至真炁境」。";
     private static final String LIFESPAN_HOVER = "左边是年龄，随游戏时间增长；右边是剩下的寿元。\n每次死亡重生都会减少一年寿元；寿元归零时角色死亡。";
 
     private HumanVitalityPresentation() {
