@@ -19,6 +19,7 @@ final class MeridianSceneJourney {
     private static final String BREATHING = "meridian_ui:cultivation";
     private static final String PRACTICE = "meridian_ui:practice";
     private int ticks;
+    private final ServerPace pace = new ServerPace();
     private WindowState meridians;
     private WindowState breathing;
     private WindowState practice;
@@ -29,6 +30,10 @@ final class MeridianSceneJourney {
         // 输入之后等待真实服务端回执和界面排布，窗口通过正式菜单和侧栏打开。
         if (done) {
             return true;
+        }
+        if (!pace.advanced(client)) {
+            // 服务端卡住时不往下排步骤，等它处理完上一步再走。
+            return false;
         }
         ticks++;
         if (ticks == 1) {

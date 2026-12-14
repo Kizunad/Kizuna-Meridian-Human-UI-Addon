@@ -2,6 +2,7 @@ package dev.kizuna.meridian.human.ui.smoke;
 
 import dev.kizuna.inventoryui.client.InventoryUiClient;
 import dev.kizuna.inventoryui.window.UiWindowManager.WindowKey;
+import dev.kizuna.meridian.protocol.pb.BreathingMessages.BreathAction;
 import dev.kizuna.meridian.protocol.pb.BreathingMessages.BreathParticle;
 import dev.kizuna.meridian.protocol.pb.BreathingMessages.BreathingView;
 import dev.kizuna.meridian.ui.client.BodyUiModule;
@@ -26,6 +27,7 @@ final class ManualBreathingJourney {
     /** 相机转轴在协议坐标里的横向位置：过口鼻的竖线。 */
     private static final double ORBIT_AXIS = .5;
     private int ticks;
+    private final ServerPace pace = new ServerPace();
     private boolean done;
     private WindowKey body;
     private WindowKey breathing;
@@ -38,6 +40,12 @@ final class ManualBreathingJourney {
             heardSounds.add(sound.getIdentifier().getPath());
         }
     };
+    /** 吸气段内服务端第一次处在「正在吸、肺未满也未空」的 tick；-1 表示还没等到。 */
+    private int inhaleSeenAt = -1;
+    /** 吸气段内处在上述状态的 tick 数，出错时写进报错方便判断。 */
+    private int inhaleStateTicks;
+    /** 吸气中间态下真实声音管理器里确有吸气声在播。 */
+    private boolean inhaleSoundHeard;
     private double attentionBefore;
     private double absorbedBefore;
 
@@ -45,6 +53,10 @@ final class ManualBreathingJourney {
         // 时间轴按 tick 推进；所有资源结果读取服务端返回的吐纳视图。
         if (done) {
             return true;
+        }
+        if (!pace.advanced(client)) {
+            // 服务端卡住时不往下排步骤，等它处理完上一步再走。
+            return false;
         }
         ticks++;
         require(ticks < 2400, "手动吐纳回归超时");
@@ -116,11 +128,13 @@ final class ManualBreathingJourney {
         if (ticks >= 40 && ticks <= 135 && ticks % 5 == 0) {
             steer(client, module, 0);
         }
-        if (ticks == 85) {
-            require(lastSound != null && client.getSoundManager().isActive(lastSound), "有效吸气没有播放呼吸音效");
-            capture(client, "breathing-inhale.png");
+        if (ticks > 40 && ticks < 140 && !inhaleSoundHeard) {
+            checkInhaleSound(client, breath);
         }
         if (ticks == 140) {
+            // 声音按服务端状态判：整段吸气里等不到中间态，或中间态下一直没有声音，都算失败。
+            require(inhaleStateTicks > 0, "吸气段内服务端始终没有处在正在吸且肺未满的状态：" + breath);
+            require(inhaleSoundHeard, "有效吸气没有播放呼吸音效：中间态 " + inhaleStateTicks + " tick，首见于第 " + inhaleSeenAt + " 步");
             require(Math.abs(breath.getAirLiters() - breath.getCapacityLiters()) <= .01, "持续吸气未被肺容量边界截断：" + breath.getAirLiters());
             capture(client, "breathing-full.png");
             client.gui.screen().mouseReleased(mouse(0, 0, 0));
@@ -209,6 +223,28 @@ final class ManualBreathingJourney {
         require(root.childAt(centerX, canvas.y() + canvas.height() / 2) == canvas
                 && root.childAt(action.x() + action.width() / 2, action.y() + action.height() / 2) == action,
                 "场景旋转或按钮输入被叠加控件遮挡");
+    }
+
+    private void checkInhaleSound(Minecraft client, BreathingView breath) {
+        // 只在服务端确认正在吸、肺未满也未空时要求吸气声在播；不按固定步数猜服务端走到了哪一段。
+        // 声音在同一 tick 里可能晚于本检查才起播，所以中间态里任一 tick 听到即可，首见 tick 记入报错。
+        boolean inhaling = breath.getActive()
+                && breath.getAction() == BreathAction.INHALE
+                && breath.getAirLiters() > 0 && breath.getAirLiters() < breath.getCapacityLiters() - .01;
+        if (!inhaling) {
+            return;
+        }
+        if (inhaleSeenAt < 0) {
+            inhaleSeenAt = ticks;
+        }
+        inhaleStateTicks++;
+        if (lastSound != null && lastSound.getIdentifier().getPath().equals("breathing.inhale")
+                && client.getSoundManager().isActive(lastSound)) {
+            inhaleSoundHeard = true;
+            System.out.println("BREATHING_INHALE_SOUND tick=" + ticks + " seenAt=" + inhaleSeenAt
+                    + " air=" + breath.getAirLiters() + "/" + breath.getCapacityLiters() + " fps=" + client.getFps());
+            capture(client, "breathing-inhale.png");
+        }
     }
 
     private static double axisDistance(BreathParticle particle) {

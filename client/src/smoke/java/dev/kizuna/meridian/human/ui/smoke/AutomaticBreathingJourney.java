@@ -9,6 +9,7 @@ import net.minecraft.client.Screenshot;
 /** 通过正式窗口复选框与按钮验证自动吐纳，不直接调用服务端活动接口。 */
 final class AutomaticBreathingJourney {
     private int ticks;
+    private final ServerPace pace = new ServerPace();
     private boolean begun;
     private boolean captured;
     private boolean done;
@@ -18,6 +19,10 @@ final class AutomaticBreathingJourney {
         // 等待权威视图后点击真实组件，窗口开关不改写身体耐力。
         if (done) {
             return true;
+        }
+        if (!pace.advanced(client)) {
+            // 服务端卡住时不往下排步骤，等它处理完上一步再走。
+            return false;
         }
         if (++ticks == 1) {
             client.options.guiScale().set(2);
