@@ -72,6 +72,10 @@ public final class ArmorHud implements ClientModInitializer {
         HudElementRegistry.replaceElement(VanillaHudElements.HELD_ITEM_TOOLTIP, original -> (graphics, delta) ->
                 raised(graphics, rowShown(Minecraft.getInstance()) ? VitalHud.ROW_HEIGHT : 0,
                         () -> original.extractRenderState(graphics, delta)));
+        // 原版动作栏提示就在物品名上面一行：物品名上移了它不跟着走，两行就叠在一起。跟物品名抬同样多，上下关系照原版。
+        HudElementRegistry.replaceElement(VanillaHudElements.OVERLAY_MESSAGE, original -> (graphics, delta) ->
+                raised(graphics, rowShown(Minecraft.getInstance()) ? VitalHud.ROW_HEIGHT : 0,
+                        () -> original.extractRenderState(graphics, delta)));
         // 换资源包后图和清单要重读。
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(ELEMENT,
                 (ResourceManagerReloadListener) manager -> {
