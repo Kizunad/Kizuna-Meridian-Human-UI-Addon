@@ -126,6 +126,8 @@ public final class HumanCultivationPanel implements MeridianSceneExtension {
         var lines = new ArrayList<>(HumanVitalityPresentation.narrowLines(body));
         var wide = bodySummaryLines(body);
         lines.addAll(wide.subList(HumanVitalityPresentation.lines(body).size(), wide.size()));
+        // 永久成长（练成的力量、脏腑、部位上限、硬度）只在新版体表窗口写；旧版宽检视摘要不加行，逐像素不变。
+        lines.addAll(HumanGrowthLines.of(body));
         return List.copyOf(lines);
     }
 
