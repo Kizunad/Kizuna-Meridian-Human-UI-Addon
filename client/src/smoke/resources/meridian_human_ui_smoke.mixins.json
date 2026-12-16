@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.kizuna.meridian.human.ui.smoke.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["GrowthRecordingCamera"],
+  "injectors": {"defaultRequire": 1}
+}

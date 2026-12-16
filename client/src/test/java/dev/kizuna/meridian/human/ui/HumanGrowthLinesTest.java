@@ -51,19 +51,35 @@ public class HumanGrowthLinesTest {
                 HumanGrowthLines.HARDNESS, HumanGrowthLines.PENDING), lines.stream().map(HumanGrowthLinesTest::key).toList());
         // 测试里没有语言表，可翻译部分显示成键名；数字、部位名和器官名是字面量，看列表参数。
         String muscles = list(lines.get(0));
-        assertTrue(muscles, muscles.contains("+3.0%") && muscles.indexOf("+3.0%") < muscles.indexOf("+1.0%"));
+        assertTrue(muscles, muscles.contains("+3%") && muscles.indexOf("+3%") < muscles.indexOf("+1%"));
         assertTrue(list(lines.get(1)), list(lines.get(1)).contains("心脏"));
-        assertTrue(list(lines.get(3)), list(lines.get(3)).contains("左手 +1.2") && !list(lines.get(3)).contains("右手"));
+        // 部位上限相对没练时：左大腿原上限 25，长 0.5 点 = +2%；硬度 1.2 点按每点 2% 写成挨打少伤 2.4%，不带加号。
+        assertTrue(list(lines.get(2)), list(lines.get(2)).equals("左大腿 +2%"));
+        assertTrue(list(lines.get(3)), list(lines.get(3)).contains("左手 2.4%") && !list(lines.get(3)).contains("右手"));
     }
 
     @Test
-    public void smallGrowthShowsTwoDecimalsAndLargeOne() {
-        // 练一回长的那一点也要写得出来，不能是 +0.0：不到 0.1 三位小数，不到 1 两位，1 以上一位。
-        assertEquals("+0.14%", HumanGrowthLines.percent(0.00144));
-        assertEquals("+3.0%", HumanGrowthLines.percent(0.03));
-        assertEquals("0.004", HumanGrowthLines.points(0.004));
-        assertEquals("0.50", HumanGrowthLines.points(0.5));
-        assertEquals("1.2", HumanGrowthLines.points(1.23));
+    public void underOnePercentReadsAsSlightAndTheRestAsPercent() {
+        // 玩家读得懂的写法：不到 1% 写「略有长进」，10% 以下一位小数（整数不带 .0），再大写整数。
+        assertEquals(HumanGrowthLines.SLIGHT, HumanGrowthLines.label(0.00144));
+        assertEquals("+3%", HumanGrowthLines.label(0.03));
+        assertEquals("+2.5%", HumanGrowthLines.label(0.025));
+        assertEquals("+12%", HumanGrowthLines.label(0.123));
+        assertEquals("4%", HumanGrowthLines.reduction(0.04).getString());
+        assertEquals(HumanGrowthLines.SLIGHT,
+                ((TranslatableContents) HumanGrowthLines.shown(0.004).getContents()).getKey());
+    }
+
+    @Test
+    public void partHpComparesWithTheLimitBeforeGrowth() {
+        // 构型里的上限已经加上了长成的点数，比例要按减回去的原上限算：27 里有 2 点是长的，2 / 25 = +8%。
+        var growth = BodyGrowth.newBuilder()
+                .addEntries(entry(GrowthTarget.newBuilder().setPartHp("left_thigh").build(), 2, 0))
+                .putAppliedPartHp("left_thigh", 2).build();
+        var body = body(growth).toBuilder();
+        body.getStructureBuilder().getPartsBuilder(0).setMaxHp(27);
+        var lines = HumanGrowthLines.of(body.build());
+        assertEquals("左大腿 +8%", list(lines.get(0)));
     }
 
     @Test
@@ -91,7 +107,7 @@ public class HumanGrowthLinesTest {
 
     @Test
     public void equalPartsMergeIntoOneCardAndSplitInTheHover() {
-        // 蹲马步练出来的四处腿一样多：合成「两腿」一张卡，悬浮里按部位分开；摘要行同样合成一处。
+        // 蹲马步练出来的四处腿一样多（各 0.25 / 25 = +1%）：合成「两腿」一张卡，悬浮里按部位分开；摘要行同样合成一处。
         var growth = BodyGrowth.newBuilder();
         for (String part : List.of("left_thigh", "right_thigh", "left_lower_leg", "right_lower_leg")) {
             growth.addEntries(entry(GrowthTarget.newBuilder().setPartHp(part).build(), 0.25, 0));
@@ -107,7 +123,29 @@ public class HumanGrowthLinesTest {
         assertTrue(hoverKeys(cards.get(1)).stream().noneMatch(HumanGrowthLines.CARD_PART::equals));
         var hpLine = HumanGrowthLines.of(body).stream()
                 .filter(line -> key(line).equals(HumanGrowthLines.PART_HP)).findFirst().orElseThrow();
-        assertTrue(list(hpLine), list(hpLine).endsWith(" +0.25") && !list(hpLine).contains("、"));
+        assertTrue(list(hpLine), list(hpLine).endsWith(" +1%") && !list(hpLine).contains("、"));
+    }
+
+    @Test
+    public void legGroupsWithDifferentValuesAreNotBothCalledLegs() {
+        // 大腿长 +2%、小腿长 +1%：两组都能叫「两腿」，同一行里撞名，改写部位名（实拍时出过「两腿 +1.9%、两腿 +1.4%」）。
+        var growth = BodyGrowth.newBuilder();
+        for (String part : List.of("left_thigh", "right_thigh")) {
+            growth.addEntries(entry(GrowthTarget.newBuilder().setPartHp(part).build(), 0.5, 0));
+        }
+        for (String part : List.of("left_lower_leg", "right_lower_leg")) {
+            growth.addEntries(entry(GrowthTarget.newBuilder().setPartHp(part).build(), 0.25, 0));
+        }
+        var body = body(growth.build());
+        var hpLine = list(HumanGrowthLines.of(body).stream()
+                .filter(line -> key(line).equals(HumanGrowthLines.PART_HP)).findFirst().orElseThrow());
+        assertTrue(hpLine, !hpLine.contains(HumanGrowthLines.REGION + "both_leg")
+                && hpLine.contains("左大腿") && hpLine.contains("右小腿"));
+        var names = HumanGrowthLines.cards(body).stream()
+                .map(card -> ((Component) ((TranslatableContents) card.getContents()).getArgs()[0]).getString())
+                .toList();
+        assertEquals(2, names.size());
+        assertTrue(names.toString(), names.get(0).startsWith("左大腿") && names.get(1).startsWith("左小腿"));
     }
 
     @Test
@@ -129,7 +167,7 @@ public class HumanGrowthLinesTest {
                 HumanGrowthLines.HARDNESS, HumanGrowthLines.PENDING, HumanGrowthLines.SEPARATOR, HumanGrowthLines.MORE,
                 HumanGrowthLines.CARD, HumanGrowthLines.CARD_HP, HumanGrowthLines.CARD_HARDNESS,
                 HumanGrowthLines.CARD_PENDING, HumanGrowthLines.CARD_MORE, HumanGrowthLines.CARD_PART,
-                HumanGrowthLines.REGION_COUNT));
+                HumanGrowthLines.REGION_COUNT, HumanGrowthLines.SLIGHT));
         for (String side : new String[] {"both", "left", "right"}) {
             for (String limb : new String[] {"arm", "leg"}) {
                 keys.add(HumanGrowthLines.REGION + side + "_" + limb);
@@ -198,10 +236,12 @@ public class HumanGrowthLinesTest {
     private static BodySnapshot body(BodyGrowth growth) {
         // 只放成长行要查的名字和标签。
         var structure = BodyStructure.newBuilder()
-                .addParts(PartDefinition.newBuilder().setId("left_thigh").setDisplayName("左大腿"))
-                .addParts(PartDefinition.newBuilder().setId("right_thigh").setDisplayName("右大腿"))
-                .addParts(PartDefinition.newBuilder().setId("left_hand").setDisplayName("左手"))
-                .addParts(PartDefinition.newBuilder().setId("right_hand").setDisplayName("右手"))
+                .addParts(PartDefinition.newBuilder().setId("left_thigh").setDisplayName("左大腿").setMaxHp(25))
+                .addParts(PartDefinition.newBuilder().setId("right_thigh").setDisplayName("右大腿").setMaxHp(25))
+                .addParts(PartDefinition.newBuilder().setId("left_lower_leg").setDisplayName("左小腿").setMaxHp(25))
+                .addParts(PartDefinition.newBuilder().setId("right_lower_leg").setDisplayName("右小腿").setMaxHp(25))
+                .addParts(PartDefinition.newBuilder().setId("left_hand").setDisplayName("左手").setMaxHp(10))
+                .addParts(PartDefinition.newBuilder().setId("right_hand").setDisplayName("右手").setMaxHp(10))
                 .addOrgans(OrganDefinition.newBuilder().setId("heart").setDisplayName("心脏"))
                 .addTissues(TissueDefinition.newBuilder().setId("left_rectus_femoris").addTags("human:leg_muscle"))
                 .addTissues(TissueDefinition.newBuilder().setId("left_biceps_brachii").addTags("human:arm_muscle"));

@@ -43,7 +43,7 @@ import static com.google.common.base.Preconditions.checkState;
  * 由 Human 的训练宿主在功法练完时记账），每门练完打开新版体表窗口，用原版 /tick sprint 快进让练过的劲长成，
  * 看着成长数字在窗口里变出来。全程按帧存图，事后拼成两段录像；另截没练过、练过两张对比。
  */
-final class GrowthJourney {
+public final class GrowthJourney {
     private static final int TIMEOUT_TICKS = 12_000;
     private static final long WORLD_SEED = 5;
     private static final int GUI_SCALE = 2;
@@ -60,12 +60,24 @@ final class GrowthJourney {
     /** 快进期间等数字出来的上限（真实客户端刻）。 */
     private static final int SPRINT_LIMIT_TICKS = 4_000;
     /**
-     * 练功机位：用原版第三人称正面拍人（盔甲架当镜头时原版不画本地玩家，拍不到人；背面看不见拳）。人物抬头，
-     * 镜头落在前上方：蹲马步看得见整个扎马；打木桩镜头越过桩顶，看得见脸和拳落在桩上。人物俯仰角（tp 时给），负数抬头。
-     * 练功时的减速会把视野收窄（growth5 里人只剩半身），拍摄期间把视野特效关掉。
+     * 录像机位，由 smoke 里的相机混入（GrowthRecordingCamera）读：镜头实体仍是本人（盔甲架当镜头时原版不画本地玩家），
+     * 只把相机摆到固定位置。angle 是相机偏离人物正前方的角度（度），distance 离取景中心多远，lift 比取景中心高多少，
+     * ahead 取景中心在人物前方多远，height 取景中心离脚多高。
      */
-    private static final float STANCE_PITCH = -20;
-    private static final float DRILL_PITCH = -40;
+    public record Shot(float angle, double distance, double lift, double ahead, double height) { }
+    /** 蹲马步：斜前方，看得见整个扎马。 */
+    private static final Shot STANCE_SHOT = new Shot(30, 3.6, 0.8, 0.3, 0.8);
+    /** 打木桩：正侧面，取景中心在人和桩之间，人、桩、拳的落点同框。 */
+    private static final Shot DRILL_SHOT = new Shot(90, 3.8, 0.5, 1.0, 1.1);
+    /** 快进：前方略偏、平视，人站着，天色在背后变。 */
+    private static final Shot SPRINT_SHOT = new Shot(20, 4.5, 0.1, 0.3, 1.0);
+    /** 打木桩的快进：仍取正侧面（桩在人正前方，前方机位会被桩挡住人），离远一点、平视，看得见天色。 */
+    private static final Shot DRILL_SPRINT_SHOT = new Shot(90, 4.5, 0.2, 1.0, 1.0);
+    /** 当前机位；null 表示不在拍，相机照原版。客户端渲染线程读写。 */
+    private static volatile Shot shot;
+    /** 起式时人物平视：拳打在桩的中段，镜头由机位决定，不再靠人物俯仰。 */
+    private static final float PLAYER_PITCH = 0;
+    /** 练功时的减速会把视野收窄（growth5 里人只剩半身），拍摄期间把视野特效关掉。 */
     /** 拍摄前玩家自己的视野特效比例，练完还原。 */
     private double fovEffect = 1;
     private static final String HORSE_STANCE = "meridian_peddler:horse_stance";
@@ -77,7 +89,7 @@ final class GrowthJourney {
 
     private enum Stage {
         CREATE, SETUP, UNTRAINED, STANCE_OPEN, STANCE_CAST, STANCE_PENDING, STANCE_SPRINT, STANCE_HOLD,
-        DRILL_OPEN, DRILL_CAST, DRILL_PENDING, DRILL_SPRINT, DRILL_HOLD, DONE
+        DRILL_OPEN, DRILL_CAST, DRILL_PENDING, DRILL_SPRINT, DRILL_HOLD, PROPS, DONE
     }
 
     private final Film film = new Film();
@@ -87,7 +99,34 @@ final class GrowthJourney {
     private boolean sprinted;
     /** 本轮快进已经叫停过：停止命令要过几刻才生效，只发一次，免得刷屏。 */
     private boolean stopSent;
+    /**
+     * 本轮快进已经真的跑起来过。快进命令在服务端线程上执行，头几刻客户端还看不到在快进；
+     * 打木桩的硬度那一行快进前就可能已经有了，不等快进真跑起来会误判「快进完了」，提前撤机位开窗（growth-film 第三版的毛病）。
+     */
+    private boolean sprintSeen;
+    /** 等快进真跑起来的上限（客户端刻）；机器再快也够服务端执行命令，超了就当快进已经跑完。 */
+    private static final int SPRINT_START_TICKS = 100;
+    /**
+     * 快进前把天拨到日出：快进 12000 刻从日出走到日落，人一直看得清，天色在背后由早到晚。
+     * 从正午起会走到半夜，第三版后一半整段黑。
+     */
+    private static final String SPRINT_START_TIME = "time set 0";
+    /** 练身器械（Human 里的石锁、铁砂盆）实拍：摆好后等几刻让方块和手里的物品画出来，再依次换机位截图。 */
+    private static final int PROPS_SETTLE_TICKS = 40;
+    /** 器械全景：斜前方稍高，看得见人手里提着石锁、地上的石锁和摆着的砂盆。 */
+    private static final Shot PROPS_WIDE_SHOT = new Shot(35, 4.2, 1.4, 1.0, 0.7);
+    /** 器械近景：取景中心落在两件器械之间的地面。 */
+    private static final Shot PROPS_CLOSE_SHOT = new Shot(25, 2.4, 0.9, 1.3, 0.3);
+    /** 第一人称往下看的角度：手里的石锁和面前地上的两件器械同框。 */
+    private static final int PROPS_FIRST_PERSON_PITCH = 40;
+    private static final String STONE_LOCK = "meridian_human_host:stone_lock";
+    private static final String SAND_BASIN = "meridian_human_host:sand_basin";
     private BodyUiModule module;
+
+    public static Shot shot() {
+        // 给相机混入读当前机位。
+        return shot;
+    }
 
     void register() {
         // 验收入口仅进入 smoke 源集，发布 JAR 不识别此流程。
@@ -168,21 +207,22 @@ final class GrowthJourney {
                     return;
                 }
                 film.stop();
-                System.out.println("GROWTH_JOURNEY_OK " + growthKeys());
-                next(Stage.DONE);
+                next(Stage.PROPS);
             }
+            case PROPS -> props(client);
             default -> { /* 建世界和退出由 tick 处理。 */ }
         }
     }
 
     private void hold(Minecraft client, Stage after, String technique) {
-        // 先开着窗口停一会儿（练之前的数字），再关窗、切正面第三人称、关视野特效、藏界面、真起功法。
+        // 先开着窗口停一会儿（练之前的数字），再关窗、换上这门功法的机位、关视野特效、藏界面、真起功法。
         // 快进会把天跳到夜里，起式前拨回正午；打木桩前才在面前立桩，免得蹲马步时桩挡住人。
         if (ticks < HOLD_TICKS) {
             return;
         }
         boolean drill = technique.equals(DUMMY_DRILL);
         client.gui.setScreen(null);
+        shot = drill ? DRILL_SHOT : STANCE_SHOT;
         client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         fovEffect = client.options.fovEffectScale().get();
         client.options.fovEffectScale().set(0.0);
@@ -190,11 +230,12 @@ final class GrowthJourney {
         server(client, player -> {
             UiChecks.runCommand(player, "time set noon");
             UiChecks.runCommand(player, "weather clear");
+            // 背景里别有游荡的生物（上回有着火的怪闯进画面）；没有可杀的时命令回 0，不核。
+            UiChecks.runCommand(player, "kill @e[type=!player]");
             if (drill) {
                 checkState(UiChecks.runCommand(player, "fill 0 -60 1 0 -59 1 oak_log") > 0, "立桩失败");
             }
-            checkState(UiChecks.runCommand(player, "tp @a 0.5 -60 -0.5 0 "
-                    + (drill ? DRILL_PITCH : STANCE_PITCH)) > 0, "站位失败");
+            checkState(UiChecks.runCommand(player, "tp @a 0.5 -60 -0.5 0 " + PLAYER_PITCH) > 0, "站位失败");
             String outcome = cast(player, technique);
             System.out.println("GROWTH_CAST " + technique + " " + outcome);
             checkState(outcome.startsWith("WARMUP"), technique + " 没起成：" + outcome);
@@ -212,6 +253,7 @@ final class GrowthJourney {
         if (ticks < CAST_TICKS) {
             return;
         }
+        shot = null;
         client.options.setCameraType(CameraType.FIRST_PERSON);
         client.options.fovEffectScale().set(fovEffect);
         hud(client, true);
@@ -226,26 +268,41 @@ final class GrowthJourney {
         }
     }
 
-    private void pending(Minecraft client, Stage after, String shot) {
+    private void pending(Minecraft client, Stage after, String screenshot) {
         // 训练宿主在功法练完时记下待巩固负荷：窗口里要出现「没长成」那一行；出现了截图、快进。
+        // 快进期间关窗、换快进机位拍人站着，天色在背后变（打木桩用侧面机位，免得桩挡人）；快进完再开窗截图。
         boolean shown = growthKeys().contains(PENDING);
         checkState(shown || ticks < PENDING_LIMIT_TICKS, "练完 " + PENDING_LIMIT_TICKS + " 刻，体表窗口还没有待巩固那一行："
                 + growthKeys());
         if (!shown || ticks < HOLD_TICKS) {
             return;
         }
-        UiChecks.capture(client, shot);
-        server(client, player -> checkState(UiChecks.runCommand(player, "tick sprint " + SPRINT_TICKS) > 0,
-                "快进命令没执行"));
+        UiChecks.capture(client, screenshot);
+        server(client, player -> {
+            UiChecks.runCommand(player, SPRINT_START_TIME);
+            checkState(UiChecks.runCommand(player, "tick sprint " + SPRINT_TICKS) > 0, "快进命令没执行");
+        });
+        client.gui.setScreen(null);
+        client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        hud(client, false);
+        shot = after == Stage.DRILL_SPRINT ? DRILL_SPRINT_SHOT : SPRINT_SHOT;
         sprinted = true;
         stopSent = false;
+        sprintSeen = false;
         next(after);
     }
 
-    private void sprint(Minecraft client, String expected, Stage after, String shot) {
+    private void sprint(Minecraft client, String expected, Stage after, String screenshot) {
         // 快进中服务端按正式周期结算成长、推身体；等到这类成长的那一行出现、快进也结束了再截图。
         // 机器忙时快进跑不完：到了上限而那一行已经出来，就自己停掉快进照常截图；那一行没出来才算失败。
+        // 快进真跑起来之前不算结束（见 sprintSeen）。
         boolean sprinting = client.getSingleplayerServer().tickRateManager().isSprinting();
+        if (sprinting) {
+            sprintSeen = true;
+        }
+        if (sprinted && !sprintSeen && ticks < SPRINT_START_TICKS) {
+            return;
+        }
         if (ticks >= SPRINT_LIMIT_TICKS) {
             checkState(growthKeys().contains(expected), "快进 " + SPRINT_TICKS + " 刻后体表窗口还没有 " + expected
                     + "：" + growthKeys());
@@ -263,8 +320,12 @@ final class GrowthJourney {
             return;
         }
         if (sprinted) {
-            // 快进刚结束：再等几刻让最后一份身体推到、画出来；天拨回正午，截图别是黑夜雨天。
+            // 快进刚结束：撤掉机位、开回体表窗口，再等一会儿让最后一份身体推到、画出来；天拨回正午，截图别是黑夜雨天。
             sprinted = false;
+            shot = null;
+            client.options.setCameraType(CameraType.FIRST_PERSON);
+            hud(client, true);
+            open(client);
             server(client, player -> {
                 UiChecks.runCommand(player, "time set noon");
                 UiChecks.runCommand(player, "weather clear");
@@ -272,12 +333,55 @@ final class GrowthJourney {
             ticks = 0;
             return;
         }
-        if (ticks < 10) {
+        if (ticks < 20) {
             return;
         }
-        UiChecks.capture(client, shot);
-        System.out.println("GROWTH_SHOWN " + shot + " " + lines());
+        UiChecks.capture(client, screenshot);
+        System.out.println("GROWTH_SHOWN " + screenshot + " " + lines());
         next(after);
+    }
+
+    private void props(Minecraft client) {
+        // 练完两门以后实拍练身器械：撤掉木桩，面前地上摆一个石锁、一个铁砂盆（正面朝人），主手再拿一个石锁。
+        // 依次截全景、近景（固定机位，第三人称）和第一人称（带快捷栏，看手里石锁的高度挡不挡视线）；三张都截完才算整段通过。
+        int wide = PROPS_SETTLE_TICKS;
+        int close = wide + PROPS_SETTLE_TICKS;
+        int first = close + PROPS_SETTLE_TICKS;
+        if (ticks == 1) {
+            client.gui.setScreen(null);
+            server(client, player -> {
+                UiChecks.runCommand(player, "time set noon");
+                UiChecks.runCommand(player, "weather clear");
+                UiChecks.runCommand(player, "fill 0 -60 1 0 -59 1 air");
+                // 木桩压过的草方块已变成泥土，换回草方块，免得画面里留一块土。
+                UiChecks.runCommand(player, "setblock 0 -61 1 grass_block");
+                checkState(UiChecks.runCommand(player, "tp @a 0.5 -60 -0.5 0 " + PLAYER_PITCH) > 0, "站位失败");
+                checkState(UiChecks.runCommand(player, "setblock 1 -60 1 " + STONE_LOCK + "[facing=north]") > 0,
+                        "摆石锁失败");
+                checkState(UiChecks.runCommand(player, "setblock -1 -60 1 " + SAND_BASIN + "[facing=north]") > 0,
+                        "摆砂盆失败");
+                checkState(UiChecks.runCommand(player, "item replace entity @a weapon.mainhand with " + STONE_LOCK) > 0,
+                        "拿石锁失败");
+            });
+            shot = PROPS_WIDE_SHOT;
+            client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            hud(client, false);
+        } else if (ticks == wide) {
+            UiChecks.capture(client, "props-wide.png");
+            shot = PROPS_CLOSE_SHOT;
+        } else if (ticks == close) {
+            UiChecks.capture(client, "props-close.png");
+            shot = null;
+            client.options.setCameraType(CameraType.FIRST_PERSON);
+            hud(client, true);
+            server(client, player -> UiChecks.runCommand(player,
+                    "tp @a 0.5 -60 -0.5 0 " + PROPS_FIRST_PERSON_PITCH));
+        } else if (ticks == first) {
+            UiChecks.capture(client, "props-first-person.png");
+            System.out.println("GROWTH_PROPS_SHOT props-wide.png props-close.png props-first-person.png");
+            System.out.println("GROWTH_JOURNEY_OK " + growthKeys());
+            next(Stage.DONE);
+        }
     }
 
     private List<String> growthKeys() {

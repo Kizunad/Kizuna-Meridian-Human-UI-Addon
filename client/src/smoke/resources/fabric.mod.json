@@ -5,6 +5,11 @@
   "name": "Human UI Client Smoke",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.kizuna.meridian.human.ui.smoke.HumanOpeningSmoke"]
-  }
+    "client": [
+      "dev.kizuna.meridian.human.ui.smoke.HumanOpeningSmoke"
+    ]
+  },
+  "mixins": [
+    "meridian_human_ui_smoke.mixins.json"
+  ]
 }
