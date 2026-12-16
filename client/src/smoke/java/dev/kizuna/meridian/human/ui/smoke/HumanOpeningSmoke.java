@@ -87,6 +87,10 @@ public final class HumanOpeningSmoke implements ClientModInitializer {
             new AdvancementJourney().register();
             return;
         }
+        if (Boolean.getBoolean("meridian.growthSmoke")) {
+            new GrowthJourney().register();
+            return;
+        }
         if (Boolean.getBoolean("meridian.openingDemoSmoke")) {
             new OpeningDemoSoloJourney().register();
             return;

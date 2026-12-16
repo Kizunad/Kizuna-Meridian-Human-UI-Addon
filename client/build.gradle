@@ -76,6 +76,8 @@ dependencies {
     smokeCompileOnly 'dev.kizuna.inventoryui:server'
     // 冒烟在整合服 tick 中只读 Human 当前宿主，宿主接口类型由功法库提供；不进入发布 JAR。
     smokeCompileOnly 'dev.kizuna.meridian.technique:server'
+    // 练身体验收经正式功法服务起式，只在验收编译时用功法库的 Fabric 入口。
+    smokeCompileOnly 'dev.kizuna.meridian.technique:fabric'
 }
 loom {
     mods {
@@ -97,6 +99,7 @@ loom {
             property 'meridian.openingDemoSmoke', providers.gradleProperty('openingDemoSmoke').getOrElse('false')
             property 'meridian.openingDemoClassic', providers.gradleProperty('openingDemoClassic').getOrElse('false')
             property 'meridian.vitalsSmoke', providers.gradleProperty('vitalsSmoke').getOrElse('false')
+            property 'meridian.growthSmoke', providers.gradleProperty('growthSmoke').getOrElse('false')
             programArgs '--width', '1440', '--height', '1000'
         }
     }

@@ -33,12 +33,14 @@ final class HumanSurfaceReadout {
     }
 
     static SurfaceReadout of(BodySnapshot body) {
-        // 身上带着伤势效果时，人形下方多一行伤势；内容和悬浮说明同检视摘要里那一行。
+        // 身上带着伤势效果时，人形下方多一行伤势；内容和悬浮说明同检视摘要里那一行；再接逐部位的成长卡。
         var footnotes = new ArrayList<Component>();
         var player = Minecraft.getInstance().player;
         if (player != null) {
             HumanInjuryLine.of(HumanInjuryLine.carried(player.getActiveEffects())).ifPresent(footnotes::add);
         }
+        // 练出了上限或硬度的部位，各一张卡（只在新版体表窗口）。
+        footnotes.addAll(HumanGrowthLines.cards(body));
         return of(HumanInspection.parts(body), HumanVitalityPresentation.compact(body), footnotes);
     }
 
