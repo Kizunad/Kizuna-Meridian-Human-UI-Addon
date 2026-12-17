@@ -48,11 +48,6 @@ final class HumanGrowthLines {
     private static final double VISIBLE_RATIO = 0.00005;
     /** 小于 1% 写「略有长进」。 */
     private static final double SLIGHT_RATIO = 0.01;
-    /**
-     * 每点硬度让钝击、劈砍少掉的血的比例，照抄 Human meridian-human-growth.toml 的 hardness.fraction_per_point
-     * （待用户定）。硬度没有「没练时」可比，只能写成挨打少伤几成；配置改了这里要一起改，往后宜由服务端随账下发。
-     */
-    static final double HARDNESS_FRACTION_PER_POINT = 0.02;
 
     private HumanGrowthLines() {
         // 只有静态入口。
@@ -80,10 +75,11 @@ final class HumanGrowthLines {
                 case PART_HP -> partHp.merge(target.getPartHp(),
                         hpRatio(body, growth, target.getPartHp(), entry.getAmount()), Double::sum);
                 case PART_HARDNESS -> hardness.merge(target.getPartHardness(),
-                        entry.getAmount() * HARDNESS_FRACTION_PER_POINT, Double::sum);
+                        hardnessRatio(growth, entry.getAmount()), Double::sum);
                 default -> { }
             }
         }
+        hardness.replaceAll((part, ratio) -> hardnessCapped(growth, ratio));
         var lines = new ArrayList<Component>();
         line(MUSCLE, muscles, key -> {
             String[] parts = key.split("\\|");
@@ -277,10 +273,10 @@ final class HumanGrowthLines {
         for (GrowthEntry entry : growth.getEntriesList()) {
             var target = entry.getTarget();
             switch (target.getTargetCase()) {
-                case PART_HP -> parts.computeIfAbsent(target.getPartHp(), id -> new PartCard()).add(true, entry,
+                case PART_HP -> parts.computeIfAbsent(target.getPartHp(), id -> new PartCard(growth)).add(true, entry,
                         hpRatio(body, growth, target.getPartHp(), entry.getAmount()));
-                case PART_HARDNESS -> parts.computeIfAbsent(target.getPartHardness(), id -> new PartCard())
-                        .add(false, entry, entry.getAmount() * HARDNESS_FRACTION_PER_POINT);
+                case PART_HARDNESS -> parts.computeIfAbsent(target.getPartHardness(), id -> new PartCard(growth))
+                        .add(false, entry, hardnessRatio(growth, entry.getAmount()));
                 default -> { }
             }
         }
@@ -309,6 +305,16 @@ final class HumanGrowthLines {
         return List.copyOf(cards);
     }
 
+    static double hardnessRatio(BodyGrowth growth, double points) {
+        // 硬度点数折成挨打少伤几成，用服务端随账抄来的换算；账里还没有换算（旧账、服务端还没结算过）时是 0，面板不写硬度。
+        return points * growth.getHardnessDisplay().getFractionPerPoint();
+    }
+
+    static double hardnessCapped(BodyGrowth growth, double ratio) {
+        // 一个部位的合计按服务端的封顶截住，和伤害结算一致；没有换算时原样返回（此时 ratio 本来就是 0）。
+        return growth.hasHardnessDisplay() ? Math.min(ratio, growth.getHardnessDisplay().getMaxFraction()) : ratio;
+    }
+
     private static BodyGrowth ledger(BodySnapshot body) {
         // 没有成长账、或账读不出来时当作空账。
         var saved = body.getAddonProgressMap().get(KEY);
@@ -326,7 +332,18 @@ final class HumanGrowthLines {
     private static final class PartCard {
         private final Map<String, Double> hp = new LinkedHashMap<>();
         private final Map<String, Double> hardness = new LinkedHashMap<>();
+        private final BodyGrowth growth;
         private boolean pending;
+
+        PartCard(BodyGrowth growth) {
+            // 记下这本账，合计硬度时按账里的封顶截。
+            this.growth = growth;
+        }
+
+        private double hardnessTotal() {
+            // 各来源硬度合计，再按服务端封顶截住；悬浮里逐来源的数不截。
+            return hardnessCapped(growth, sum(hardness));
+        }
 
         void add(boolean partHp, GrowthEntry entry, double ratio) {
             // 同一来源（例如两门功法都是训练）合在一起；待巩固只要有一条就提一句。
@@ -336,18 +353,18 @@ final class HumanGrowthLines {
         }
 
         double total() {
-            return sum(hp) + sum(hardness);
+            return sum(hp) + hardnessTotal();
         }
 
         boolean visible() {
             // 上限、硬度有一项写得出来，或者练了还没长成，都给这个部位一张卡。
-            return sum(hp) >= VISIBLE_RATIO || sum(hardness) >= VISIBLE_RATIO || pending;
+            return sum(hp) >= VISIBLE_RATIO || hardnessTotal() >= VISIBLE_RATIO || pending;
         }
 
         String shown() {
             // 正文写出来的样子（不经语言表），用来判断几处能不能合成一行。
             return (sum(hp) >= VISIBLE_RATIO ? label(sum(hp)) : "") + "|"
-                    + (sum(hardness) >= VISIBLE_RATIO ? label(sum(hardness)) : "");
+                    + (hardnessTotal() >= VISIBLE_RATIO ? label(hardnessTotal()) : "");
         }
 
         MutableComponent values() {
@@ -356,11 +373,11 @@ final class HumanGrowthLines {
             if (sum(hp) >= VISIBLE_RATIO) {
                 values.append(Component.translatable(CARD_HP, HumanGrowthLines.shown(sum(hp))));
             }
-            if (sum(hardness) >= VISIBLE_RATIO) {
+            if (hardnessTotal() >= VISIBLE_RATIO) {
                 if (!values.getSiblings().isEmpty()) {
                     values.append(Component.translatable(SEPARATOR));
                 }
-                values.append(Component.translatable(CARD_HARDNESS, reduction(sum(hardness))));
+                values.append(Component.translatable(CARD_HARDNESS, reduction(hardnessTotal())));
             }
             if (values.getSiblings().isEmpty()) {
                 values.append(Component.translatable(CARD_PENDING));

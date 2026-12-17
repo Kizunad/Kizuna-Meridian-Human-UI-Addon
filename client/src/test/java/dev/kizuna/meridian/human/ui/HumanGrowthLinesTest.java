@@ -9,6 +9,7 @@ import dev.kizuna.meridian.human.protocol.pb.HumanGrowthMessages.BodyGrowth;
 import dev.kizuna.meridian.human.protocol.pb.HumanGrowthMessages.GrowthEntry;
 import dev.kizuna.meridian.human.protocol.pb.HumanGrowthMessages.GrowthSource;
 import dev.kizuna.meridian.human.protocol.pb.HumanGrowthMessages.GrowthTarget;
+import dev.kizuna.meridian.human.protocol.pb.HumanGrowthMessages.HardnessDisplay;
 import dev.kizuna.meridian.human.protocol.pb.HumanGrowthMessages.MuscleGrowth;
 import dev.kizuna.meridian.human.protocol.pb.HumanGrowthMessages.MuscleStat;
 import dev.kizuna.meridian.human.protocol.pb.HumanGrowthMessages.OrganGrowth;
@@ -29,6 +30,10 @@ import org.junit.Test;
 
 /** 新版体表窗口的成长行：没账不写；有账按类各一行、从大到小；没长成的负荷另起一行；用到的键两种语言都有。 */
 public class HumanGrowthLinesTest {
+    /** 服务端结算后抄进账里的硬度换算，数同 Human 默认配置：每点 2%，封顶 50%。 */
+    private static final HardnessDisplay DISPLAY = HardnessDisplay.newBuilder().setFractionPerPoint(0.02)
+            .setMaxFraction(0.5).build();
+
     @Test
     public void noLedgerNoLines() {
         assertEquals(List.of(), HumanGrowthLines.of(BodySnapshot.getDefaultInstance()));
@@ -37,7 +42,7 @@ public class HumanGrowthLinesTest {
 
     @Test
     public void eachKindGetsOneLineAndPendingAddsOne() {
-        var growth = BodyGrowth.newBuilder()
+        var growth = BodyGrowth.newBuilder().setHardnessDisplay(DISPLAY)
                 .addEntries(entry(muscle("left_rectus_femoris", MuscleStat.MUSCLE_STRENGTH), 0.03, 0))
                 .addEntries(entry(muscle("left_biceps_brachii", MuscleStat.MUSCLE_BURST), 0.01, 100))
                 .addEntries(entry(GrowthTarget.newBuilder().setOrgan(OrganGrowth.newBuilder().setOrganId("heart")
@@ -56,6 +61,25 @@ public class HumanGrowthLinesTest {
         // 部位上限相对没练时：左大腿原上限 25，长 0.5 点 = +2%；硬度 1.2 点按每点 2% 写成挨打少伤 2.4%，不带加号。
         assertTrue(list(lines.get(2)), list(lines.get(2)).equals("左大腿 +2%"));
         assertTrue(list(lines.get(3)), list(lines.get(3)).contains("左手 2.4%") && !list(lines.get(3)).contains("右手"));
+    }
+
+    @Test
+    public void hardnessUsesTheServerCopyAndItsCap() {
+        // 硬度换算只认账里服务端抄来的那份：旧账还没有时不写硬度；有时按它折算，部位合计按它封顶。
+        var hand = entry(GrowthTarget.newBuilder().setPartHardness("left_hand").build(), 1.2, 0);
+        var legacy = body(BodyGrowth.newBuilder().addEntries(hand).build());
+        assertEquals(List.of(), HumanGrowthLines.of(legacy));
+        assertEquals(List.of(), HumanGrowthLines.cards(legacy));
+        var display = HardnessDisplay.newBuilder().setFractionPerPoint(0.05).setMaxFraction(0.03).build();
+        var capped = body(BodyGrowth.newBuilder().setHardnessDisplay(display).addEntries(hand).build());
+        var lines = HumanGrowthLines.of(capped);
+        assertEquals(List.of(HumanGrowthLines.HARDNESS), lines.stream().map(HumanGrowthLinesTest::key).toList());
+        assertEquals("左手 3%", list(lines.get(0)));
+        var card = HumanGrowthLines.cards(capped).get(0);
+        var values = (Component) ((TranslatableContents) card.getContents()).getArgs()[1];
+        var hardness = (TranslatableContents) values.getSiblings().get(0).getContents();
+        assertEquals(HumanGrowthLines.CARD_HARDNESS, hardness.getKey());
+        assertEquals("3%", ((Component) hardness.getArgs()[0]).getString());
     }
 
     @Test
@@ -85,7 +109,7 @@ public class HumanGrowthLinesTest {
     @Test
     public void cardsGoPerPartWithSourcesInTheHover() {
         // 每个练出了上限或硬度的部位一张卡，按合计从大到小；太小的不出卡；只练了没长成的也出卡；悬浮按来源分行。
-        var growth = BodyGrowth.newBuilder()
+        var growth = BodyGrowth.newBuilder().setHardnessDisplay(DISPLAY)
                 .addEntries(entry(GrowthTarget.newBuilder().setPartHp("left_thigh").build(), 0.05, 0))
                 .addEntries(entry(GrowthTarget.newBuilder().setPartHp("left_thigh").build(), 0.02, 0).toBuilder()
                         .setSource(GrowthSource.GROWTH_SOURCE_PILL).setSourceId("test:pill").build())
@@ -108,7 +132,7 @@ public class HumanGrowthLinesTest {
     @Test
     public void equalPartsMergeIntoOneCardAndSplitInTheHover() {
         // 蹲马步练出来的四处腿一样多（各 0.25 / 25 = +1%）：合成「两腿」一张卡，悬浮里按部位分开；摘要行同样合成一处。
-        var growth = BodyGrowth.newBuilder();
+        var growth = BodyGrowth.newBuilder().setHardnessDisplay(DISPLAY);
         for (String part : List.of("left_thigh", "right_thigh", "left_lower_leg", "right_lower_leg")) {
             growth.addEntries(entry(GrowthTarget.newBuilder().setPartHp(part).build(), 0.25, 0));
         }
