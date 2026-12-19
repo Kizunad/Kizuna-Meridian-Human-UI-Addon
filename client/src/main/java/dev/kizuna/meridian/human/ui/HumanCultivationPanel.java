@@ -1,6 +1,9 @@
 package dev.kizuna.meridian.human.ui;
 
 import dev.kizuna.meridian.protocol.pb.BodyMessages.BodySnapshot;
+import dev.kizuna.meridian.protocol.pb.BodyMessages.MeridianOpeningRule;
+import dev.kizuna.meridian.ui.api.OpeningNeed;
+import dev.kizuna.meridian.ui.client.WindowText;
 import dev.kizuna.meridian.ui.api.MeridianSceneExtension;
 import dev.kizuna.meridian.ui.api.InspectionSection;
 import dev.kizuna.meridian.ui.api.SurfaceReadout;
@@ -111,6 +114,12 @@ public final class HumanCultivationPanel implements MeridianSceneExtension {
     public String meridianGuide() {
         // 开脉规则是人体的，通用经脉窗口只负责显示。
         return HumanOpeningGuide.TEXT;
+    }
+
+    @Override
+    public List<OpeningNeed> openingNeeds(BodySnapshot body, MeridianOpeningRule rule) {
+        // 几成才能开是人体规则；「全身真元」这几个字和通用窗口的其它文案放在同一张语言表里。
+        return HumanOpeningNeeds.of(body, rule, WindowText.get("action.whole_body", "全身真元"));
     }
 
     @Override

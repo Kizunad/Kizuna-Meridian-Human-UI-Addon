@@ -97,6 +97,8 @@ loom {
             property 'meridian.advancementSmoke', providers.gradleProperty('advancementSmoke').getOrElse('false')
             property 'meridian.burdenSmoke', providers.gradleProperty('burdenSmoke').getOrElse('false')
             property 'meridian.openingDemoSmoke', providers.gradleProperty('openingDemoSmoke').getOrElse('false')
+            property 'meridian.openingEntrySmoke', providers.gradleProperty('openingEntrySmoke').getOrElse('false')
+            property 'meridian.openingEntryClassic', providers.gradleProperty('openingEntryClassic').getOrElse('false')
             property 'meridian.openingDemoClassic', providers.gradleProperty('openingDemoClassic').getOrElse('false')
             property 'meridian.vitalsSmoke', providers.gradleProperty('vitalsSmoke').getOrElse('false')
             property 'meridian.growthSmoke', providers.gradleProperty('growthSmoke').getOrElse('false')
