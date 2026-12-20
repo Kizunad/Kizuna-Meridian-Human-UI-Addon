@@ -54,7 +54,10 @@ final class AutomaticBreathingJourney {
                 captured = true;
             }
         } else if (begun) {
-            require(breath.getStaminaRatio() < .8, "自动吐纳未到耐力停止线就中断：stamina="
+            // 到停止线后服务端保留自动意图、边等边恢复；画面晚到一拍时耐力可能已经回到线上，所以认意图，不认这一刻的数。
+            // 被别的原因打断时服务端会一并撤销自动意图。
+            require(breath.getAutomatic() && breath.getStaminaRatio() < breath.getAutomaticResumeStaminaRatio(),
+                    "自动吐纳未到耐力停止线就中断：stamina="
                     + breath.getStaminaRatio() + " status=" + breath.getStatus() + " failure=" + breath.getFailure());
             require(captured, "缺少自动吐纳截图");
             System.out.println("AUTOMATIC_BREATHING_JOURNEY_OK stamina=" + breath.getStaminaRatio());

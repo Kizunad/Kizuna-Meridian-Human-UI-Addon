@@ -9,6 +9,7 @@ import dev.kizuna.meridian.ui.client.OpeningInformation;
 import io.wispforest.owo.ui.component.LabelComponent;
 import io.wispforest.owo.ui.container.FlowLayout;
 import io.wispforest.owo.ui.core.UIComponent;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -30,7 +31,7 @@ import org.lwjgl.glfw.GLFWCursorPosCallback;
 /**
  * 只验经脉窗口下面的「开脉」：没读内观卷、真元不够、真元够了三种情形各截一张，按钮每次都在；
  * 灰着时点开能看到差多少、不能凝聚；补够以后点一次「凝聚真元」就开始开脉、再点一次就停；
- * 被服务端拒绝时红字直接写出原因。
+ * 被服务端拒绝时红字直接写出原因。新版里操作窗口自己打开的位置不能压住经脉窗口里能点的东西，条件清单不露半行。
  * 缺省在新版界面里验；{@code meridian.openingEntryClassic} 为真时切到旧版界面验。
  */
 final class OpeningEntryJourney {
@@ -43,6 +44,7 @@ final class OpeningEntryJourney {
     private static final String MERIDIANS = "meridian_ui:meridians";
     private static final String ENTRY = "meridian-rail-meridian_ui-meridian_operation";
     private static final String ACTION = "opening-action";
+    private static final String ACTIONS = "meridian-actions";
     private static final String FEEDBACK_TEXT = "feedback-text";
     private static final String UNLOCK = "meridian progression unlock";
     private static final String LOCK_INNER_VISION = "meridian progression reset inner_vision";
@@ -152,6 +154,9 @@ final class OpeningEntryJourney {
                     return;
                 }
                 UiChecks.require(module.openingOperationRoot() != null, "真元不够时点不开操作窗口");
+                if (version == UiVersion.MODERN) {
+                    checkModernLayout();
+                }
                 UiChecks.capture(client, prefix + "3-details.png");
                 UiChecks.click(client, action(), 0);
                 run(client, FILL);
@@ -176,6 +181,23 @@ final class OpeningEntryJourney {
                 }
             }
             default -> { /* 建世界由上面的条件处理。 */ }
+        }
+    }
+
+    private void checkModernLayout() {
+        // 提示叫玩家去吐纳：刚打开的操作窗口不能压住按钮、页签、说明图标和「示范」，条件要一条不缺地露出来。
+        var operation = (FlowLayout) module.openingOperationRoot();
+        var meridians = module.meridianPanel().root();
+        for (String id : List.of(ACTIONS, "info", "meridian-tab-scene", "meridian-tab-data")) {
+            UiChecks.requireSeparate(operation, meridians.childById(UIComponent.class, id));
+        }
+        var demo = module.meridianPanel().canvas().demoToggleArea();
+        UiChecks.require(demo.left() >= operation.x() + operation.width() || demo.right() <= operation.x()
+                || demo.top() >= operation.y() + operation.height() || demo.bottom() <= operation.y(),
+                "操作窗口盖住了「示范」：" + demo);
+        var details = operation.childById(UIComponent.class, "details");
+        for (UIComponent row : operation.childById(FlowLayout.class, "meters").children()) {
+            UiChecks.requireInside(details, row);
         }
     }
 

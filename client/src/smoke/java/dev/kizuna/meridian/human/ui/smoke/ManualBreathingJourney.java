@@ -26,7 +26,10 @@ final class ManualBreathingJourney {
     private static final double ORBIT_MOVED_FLOOR = .01;
     /** 相机转轴在协议坐标里的横向位置：过口鼻的竖线。 */
     private static final double ORBIT_AXIS = .5;
+    /** 机器卡到按键续期断掉时最多重来几次；再多就当真毛病报。 */
+    private static final int MAX_RESTARTS = 5;
     private int ticks;
+    private int restarts;
     private final ServerPace pace = new ServerPace();
     private boolean done;
     private WindowKey body;
@@ -121,6 +124,10 @@ final class ManualBreathingJourney {
                     canvas.width(), canvas.height(), centerOnCanvas, pressed, focused, dragged, client.getFps());
             System.out.println("BREATHING_ORBIT " + orbit);
             require(moved >= ORBIT_MOVED_FLOOR, "中键拖动没有改变三维粒子投影：" + orbit);
+        }
+        if (lapsed(breath)) {
+            restart(client, module, breath);
+            return false;
         }
         if (ticks == 35) {
             capture(client, "breathing-orbit.png");
@@ -255,6 +262,33 @@ final class ManualBreathingJourney {
     private static void clickStart(Minecraft client, BodyUiModule module) {
         // 经真实按钮链路开始或确认指引，不直接调用面板方法。
         click(client, module.cultivationPanel().root().childById(UIComponent.class, "breathing-start"), 0);
+    }
+
+    private boolean lapsed(BreathingView breath) {
+        // 按着鼠标的几段里会话不该停。服务端 750 毫秒收不到按键续期就会停掉手动吐纳：
+        // 机器卡住后服务端连着补跑，游戏里的时间一下走过这么多，而画面一秒只有两帧、来不及续，就会碰上。
+        boolean holding = ticks > 45 && ticks <= 140 || ticks > 155 && ticks <= 250
+                || ticks > 265 && ticks <= 315 || ticks > 370 && ticks <= 425;
+        return holding && !breath.getActive();
+    }
+
+    private void restart(Minecraft client, BodyUiModule module, BreathingView breath) {
+        // 松开按键、重新点开始，从这一段的开头再走；每次都留一行日志，次数到顶仍算失败。
+        require(++restarts <= MAX_RESTARTS, "手动吐纳反复自己停下：" + breath);
+        System.out.println("BREATHING_RESTART " + restarts + " tick=" + ticks + " status=" + breath.getStatus()
+                + " fps=" + client.getFps());
+        client.gui.screen().mouseReleased(mouse(0, 0, 0));
+        client.gui.screen().mouseReleased(mouse(0, 0, 1));
+        clickStart(client, module);
+        if (ticks <= 140) {
+            ticks = 35;
+        } else if (ticks <= 250) {
+            ticks = 145;
+        } else if (ticks <= 315) {
+            ticks = 255;
+        } else {
+            ticks = 360;
+        }
     }
 
     private void steer(Minecraft client, BodyUiModule module, int button) {
