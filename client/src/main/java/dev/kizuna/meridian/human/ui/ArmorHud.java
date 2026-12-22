@@ -50,6 +50,7 @@ public final class ArmorHud implements ClientModInitializer {
     private ArmorLooks looks;
     private final ArmorReading.Source source = new GearArmorSource(this::looks);
     private Player watched;
+    private final HudGuard guard = HudGuard.standard();
 
     static Shown shown() {
         // 没画过（界面隐藏、创造模式）时是空。
@@ -62,7 +63,8 @@ public final class ArmorHud implements ClientModInitializer {
             textures.put(slot, new HudIconTexture("armor_" + slot.id));
         }
         // 跟在原版红心之后画：红心不画的时候（创造、旁观）它也不画。不跟饱食度，因为骑着坐骑时原版不画饱食度。
-        HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, ELEMENT, this::extract);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, ELEMENT,
+                (graphics, delta) -> guard.run("armor", () -> extract(graphics, delta)));
         // 原版合计的护甲条由这一排取代。
         HudElementRegistry.replaceElement(VanillaHudElements.ARMOR_BAR, original -> (graphics, delta) -> { });
         // 水下的气泡条本来贴着饱食度：护甲图标占了那一行，气泡让到图标上面。

@@ -48,6 +48,7 @@ public final class VitalHud implements ClientModInitializer {
     private BodyUiModule bodies;
     private VitalSettings.Art loadedArt;
     private Player watched;
+    private final HudGuard guard = HudGuard.standard();
 
     static Shown shown() {
         // 没画过（界面隐藏、快照没到）时是空。
@@ -58,7 +59,8 @@ public final class VitalHud implements ClientModInitializer {
     public void onInitializeClient() {
         // 图标排在聊天之后画：新消息淡出的那十来秒会伸到红心上面，图标要压在它上头，伤势不能被字盖住。
         // 聊天输入框打开时聊天由聊天界面自己画，界面在整个 HUD 之上，那时照旧是聊天在上。
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, ELEMENT, this::extract);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, ELEMENT,
+                (graphics, delta) -> guard.run("vitals", () -> extract(graphics, delta)));
         AgingNote.register();
         for (VitalSigns.Spot spot : VitalSigns.Spot.values()) {
             textures.put(spot, new HudIconTexture("vital_" + spot.id));

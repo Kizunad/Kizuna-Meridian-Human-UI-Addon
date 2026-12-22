@@ -22,6 +22,10 @@ record VitalSigns(double head, double neck, double chest, double heart) {
 
     static Optional<VitalSigns> read(BodySnapshot body) {
         // 身体快照还没到，或者这副身体没有这四处，就不画，不拿满血充数。
+        // 进世界头几帧和断线之后（含服务端关服）人还在画面里，身体入口给的是空引用。
+        if (body == null) {
+            return Optional.empty();
+        }
         double head = part(body, Spot.HEAD.id);
         double neck = part(body, Spot.NECK.id);
         double chest = part(body, Spot.CHEST.id);

@@ -6,6 +6,7 @@ import dev.kizuna.meridian.protocol.pb.BodyMessages.OrganDefinition;
 import dev.kizuna.meridian.protocol.pb.BodyMessages.OrganState;
 import dev.kizuna.meridian.protocol.pb.BodyMessages.PartDefinition;
 import dev.kizuna.meridian.protocol.pb.BodyMessages.PartState;
+import dev.kizuna.meridian.ui.client.BodyUiModule;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -43,6 +44,20 @@ public class VitalSignsTest {
         var body = body(40, 20, 90, 20);
         body.removePartStates(1);
         assertFalse(VitalSigns.read(body.build()).isPresent());
+    }
+
+    @Test
+    public void justJoinedBeforeTheFirstSnapshotShowsNothing() {
+        // 刚进世界，身体入口还没收到任何快照：渲染帧照样来问，读数为空而不是报错。
+        assertFalse(VitalSigns.read(new BodyUiModule().snapshot()).isPresent());
+    }
+
+    @Test
+    public void disconnectedShowsNothing() {
+        // 断线（含服务端关服）时身体入口清掉快照，而人还在画面里：这一帧同样要读出空。
+        var bodies = new BodyUiModule();
+        bodies.disconnected(null);
+        assertFalse(VitalSigns.read(bodies.snapshot()).isPresent());
     }
 
     private static BodySnapshot.Builder body(double head, double neck, double chest, double heart) {
