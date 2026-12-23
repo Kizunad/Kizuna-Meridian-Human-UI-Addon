@@ -84,11 +84,11 @@ final class VitalsJourney {
                 HumanUiSmokeArmor.takeOff(player, SUIT);
                 HumanUiSmokeArmor.wear(player, LINER, 0.7);
             }),
-            // 鬼市的甲还没登记类别：画灰的身形，不崩、不空。
-            new ArmorStep("vitals-16-armor-unlisted.png", "unlisted:1+ sewn_iron:2 bare:1 bare:1 bare:1",
+            // 鬼市的破面铁盔有自己的画，和战盔分得开。没登记的甲画灰人由 ArmorIconPaintTest 盯。
+            new ArmorStep("vitals-16-armor-ghost.png", "ghost:1+ sewn_iron:2 bare:1 bare:1 bare:1",
                     player -> HumanUiSmokeArmor.wear(player, GHOST_HELM, 1)),
             // 换手持物品的那一下：原版物品名要在这一行上面，不压图标。原版只写两秒，所以只等半秒就拍。
-            new ArmorStep("vitals-17-held-name.png", "unlisted:1+ sewn_iron:2 bare:1 bare:1 bare:1", HELD_NAME_TICKS,
+            new ArmorStep("vitals-17-held-name.png", "ghost:1+ sewn_iron:2 bare:1 bare:1 bare:1", HELD_NAME_TICKS,
                     player -> HumanUiSmokeArmor.holdNew(player, HELD_NAME_SLOT)),
     };
 
@@ -275,7 +275,7 @@ final class VitalsJourney {
         checkState(client.gui.screen() != null, "设置窗口没有实际显示");
         capture(client, "vitals-12-settings-page.png", frame);
         System.out.println("VITALS_SETTINGS " + VitalHudProbe.artLine() + " | " + VitalHudProbe.styleLine());
-        System.out.println("HUMAN_UI_SMOKE_OK vitals full/hurt/nearly-gone/two-sets/three-styles/armor-iron/piece/cracks/breaking/off/liner/unlisted/held-name/settings-page");
+        System.out.println("HUMAN_UI_SMOKE_OK vitals full/hurt/nearly-gone/two-sets/three-styles/armor-iron/piece/cracks/breaking/off/liner/ghost/held-name/settings-page");
         next(Stage.DONE);
         client.stop();
     }

@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * 从 BS3D 同步到本机的穿戴栈读护甲：每处的耐久和零件照 Gear 的 {@link GearArmor#parts(List)} 算（界面不另写相加规则），
- * 穿的是哪一类甲看占这一处甲层的那件物品，查 {@link ArmorLooks}。
+ * 穿的是哪一类甲看占这一处甲层的那件物品，查 {@link ArmorLooks}；这一处没套甲、只穿着登记过的衣帽鞋，就画那件。
  */
 final class GearArmorSource implements ArmorReading.Source {
     private static final Logger LOGGER = LoggerFactory.getLogger("meridian_human_ui");
@@ -43,18 +43,31 @@ final class GearArmorSource implements ArmorReading.Source {
 
     static Map<ArmorSlot, ArmorReading> readings(List<ItemStack> stacks, Map<ArmorPart, GearArmor.PartArmor> parts,
                                                  ArmorLooks looks) {
-        // 每处：占这一处甲层的那件甲定类别；耐久取 Gear 这一处的读数；有零件的护甲就算加了零件。
+        // 每处：占这一处甲层的那件甲定类别，没有甲就看登记过的衣帽鞋；耐久取 Gear 这一处的读数；
+        // 除了正画着的那件，还有零件的护甲就算加了零件。
         Map<ArmorSlot, String> lookBySlot = new EnumMap<>(ArmorSlot.class);
+        Map<ArmorSlot, String> outfitBySlot = new EnumMap<>(ArmorSlot.class);
+        Map<ArmorSlot, Double> outfitArmor = new EnumMap<>(ArmorSlot.class);
         for (ItemStack stack : stacks) {
             var type = WearableItems.definition(stack);
             if (type == null) {
                 continue;
             }
             var coverage = ArmorPart.coverage(type);
+            String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if (coverage.kind() != ArmorPart.Kind.ARMOR) {
+                if (looks.lists(item)) {
+                    var alone = GearArmor.parts(List.of(stack));
+                    for (ArmorSlot slot : ArmorSlot.values()) {
+                        if (coverage.parts().contains(slot.part) && !outfitBySlot.containsKey(slot)) {
+                            GearArmor.PartArmor own = alone.get(slot.part);
+                            outfitBySlot.put(slot, looks.lookOf(item, slot));
+                            outfitArmor.put(slot, own == null ? 0 : own.pieceArmor());
+                        }
+                    }
+                }
                 continue;
             }
-            String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             for (ArmorSlot slot : ArmorSlot.values()) {
                 if (coverage.parts().contains(slot.part)) {
                     String look = looks.lookOf(item, slot);
@@ -68,13 +81,23 @@ final class GearArmorSource implements ArmorReading.Source {
         Map<ArmorSlot, ArmorReading> result = new EnumMap<>(ArmorSlot.class);
         for (ArmorSlot slot : ArmorSlot.values()) {
             GearArmor.PartArmor part = parts.get(slot.part);
-            String look = lookBySlot.getOrDefault(slot, ArmorReading.BARE);
-            boolean pieces = part != null && part.pieceArmor() > 0;
-            OptionalDouble durability = look.equals(ArmorReading.BARE) || part == null
-                    ? OptionalDouble.empty() : part.durability();
-            result.put(slot, new ArmorReading(look, pieces, durability));
+            result.put(slot, reading(lookBySlot.get(slot), outfitBySlot.get(slot),
+                    outfitArmor.getOrDefault(slot, 0.0), part == null ? 0 : part.pieceArmor(),
+                    part == null ? OptionalDouble.empty() : part.durability()));
         }
         return result;
+    }
+
+    static ArmorReading reading(String armor, String outfit, double outfitArmor, double pieceArmor,
+                                OptionalDouble durability) {
+        // 甲盖在衣裳外面，画甲，衣裳算零件描铜边；没套甲就画衣裳，这时铜边只表示衣裳以外还有零件。
+        if (armor != null) {
+            return new ArmorReading(armor, pieceArmor > 0, durability);
+        }
+        if (outfit != null) {
+            return new ArmorReading(outfit, pieceArmor - outfitArmor > 1.0E-6, durability);
+        }
+        return new ArmorReading(ArmorReading.BARE, pieceArmor > 0, OptionalDouble.empty());
     }
 
     private List<ItemStack> worn() {

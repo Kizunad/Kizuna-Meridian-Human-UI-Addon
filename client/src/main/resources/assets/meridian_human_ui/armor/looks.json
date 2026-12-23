@@ -1,5 +1,5 @@
 {
-  "_": "护甲图标按甲的类别换画：每类列出属于它的甲（占甲层的穿戴物）和它有画的部位；画在 textures/gui/armor/<类别>/<部位>.png，裂纹在 <部位>_cracks.png（红色通道 ÷40 是这一格从第几档起裂）。没穿画 bare/<部位>.png。新增一类甲只加这里一项和几张图；穿着没登记的甲画成灰的身形（不裂，日志里记一笔），补登记和图之前先这样；登记了的类缺某处的画是装配错误。",
+  "_": "护甲图标按甲的类别换画：每类列出属于它的穿戴物（占甲层的甲，和衣帽鞋这类占外观层的零件）和它有画的部位；画在 textures/gui/armor/<类别>/<部位>.png，裂纹在 <部位>_cracks.png（红色通道 ÷40 是这一格从第几档起裂）。没穿画 bare/<部位>.png；一处既有甲又有衣裳时画甲。新增一类只加这里一项和几张图；没登记的甲画成灰的身形（不裂，日志里记一笔），没登记的零件不换画、只描铜边；登记了的类缺某处的画是装配错误。",
   "looks": {
     "iron": {
       "items": ["bs3d_gear:war_helm", "bs3d_gear:war_chest", "bs3d_gear:war_legs", "bs3d_gear:war_suit", "bs3d_gear:tie_bi_jia"],
@@ -8,6 +8,94 @@
     "sewn_iron": {
       "items": ["bs3d_gear:feng_tie_ma_bu_chen"],
       "slots": ["body"]
+    },
+    "brigandine": {
+      "items": ["bs3d_gear:mian_jia_kui", "bs3d_gear:mian_jia_shen", "bs3d_gear:mian_jia_bi", "bs3d_gear:mian_jia_tui"],
+      "slots": ["head", "body", "arms", "legs"]
+    },
+    "leather": {
+      "items": ["bs3d_gear:pi_jia_kui", "bs3d_gear:pi_jia_shen", "bs3d_gear:pi_jia_bi", "bs3d_gear:pi_jia_tui"],
+      "slots": ["head", "body", "arms", "legs"]
+    },
+    "escort": {
+      "items": ["bs3d_gear:biao_mao", "bs3d_gear:biao_hao_kan", "bs3d_gear:biao_hu_wan", "bs3d_gear:biao_bang_tui"],
+      "slots": ["head", "body", "arms", "legs"]
+    },
+    "lamellar": {
+      "items": ["bs3d_gear:zha_jia_kui", "bs3d_gear:zha_jia_shen", "bs3d_gear:zha_jia_bi", "bs3d_gear:zha_jia_qun"],
+      "slots": ["head", "body", "arms", "legs"]
+    },
+    "bandit": {
+      "items": ["bs3d_gear:shan_zei_kui", "bs3d_gear:tie_pian_hu_xin", "bs3d_gear:shan_zei_chan_shou"],
+      "slots": ["head", "body", "arms"]
+    },
+    "mail": {
+      "items": ["bs3d_gear:suo_zi_dou_mou", "bs3d_gear:suo_zi_shan"],
+      "slots": ["head", "body"]
+    },
+    "shanwen": {
+      "items": ["bs3d_gear:shan_wen_kui", "bs3d_gear:shan_wen_shen", "bs3d_gear:shan_wen_bi", "bs3d_gear:shan_wen_qun"],
+      "slots": ["head", "body", "arms", "legs"]
+    },
+    "rattan": {
+      "items": ["bs3d_gear:teng_kui", "bs3d_gear:teng_shen", "bs3d_gear:teng_bi", "bs3d_gear:teng_tui"],
+      "slots": ["head", "body", "arms", "legs"]
+    },
+    "constable": {
+      "items": ["bs3d_gear:bu_kuai_mao", "bs3d_gear:bu_kuai_fu", "bs3d_gear:bu_kuai_xue"],
+      "slots": ["head", "body", "feet"]
+    },
+    "night": {
+      "items": ["bs3d_gear:ye_xing_jin", "bs3d_gear:ye_xing_yi", "bs3d_gear:ye_xing_chan_wan", "bs3d_gear:ye_xing_xie"],
+      "slots": ["head", "body", "arms", "feet"]
+    },
+    "brisk": {
+      "items": ["bs3d_gear:jin_zhuang_shang", "bs3d_gear:jin_zhuang_ku", "bs3d_gear:pi_xue"],
+      "slots": ["body", "legs", "feet"]
+    },
+    "straw": {
+      "items": ["bs3d_gear:dou_li", "bs3d_gear:cao_xie"],
+      "slots": ["head", "feet"]
+    },
+    "veil": {
+      "items": ["bs3d_gear:wei_mao"],
+      "slots": ["head"]
+    },
+    "browguard": {
+      "items": ["bs3d_gear:hu_e"],
+      "slots": ["head"]
+    },
+    "taoist": {
+      "items": ["bs3d_gear:dao_guan", "bs3d_gear:dao_pao"],
+      "slots": ["head", "body"]
+    },
+    "monk": {
+      "items": ["bs3d_gear:seng_yi", "bs3d_gear:seng_xie"],
+      "slots": ["body", "feet"]
+    },
+    "scholar": {
+      "items": ["bs3d_gear:fang_jin", "bs3d_gear:chang_shan"],
+      "slots": ["head", "body"]
+    },
+    "lady": {
+      "items": ["bs3d_gear:ru_qun", "bs3d_gear:xiu_xie"],
+      "slots": ["body", "feet"]
+    },
+    "beggar": {
+      "items": ["bs3d_gear:po_zhan_mao", "bs3d_gear:bai_na_yi", "bs3d_gear:lou_zhi_xie"],
+      "slots": ["head", "body", "feet"]
+    },
+    "hunter": {
+      "items": ["bs3d_gear:lie_hu_mao", "bs3d_gear:lie_hu_ao", "bs3d_gear:lie_hu_jian_xiu", "bs3d_gear:shou_pi_xue"],
+      "slots": ["head", "body", "arms", "feet"]
+    },
+    "merchant": {
+      "items": ["bs3d_gear:gua_pi_mao", "bs3d_gear:chou_shan", "bs3d_gear:yun_tou_lv"],
+      "slots": ["head", "body", "feet"]
+    },
+    "ghost": {
+      "items": ["bs3d_gear:po_mian_tie_kui", "bs3d_gear:xue_wu_zha_jia", "bs3d_gear:xing_tu_tie_jing"],
+      "slots": ["head", "body", "legs", "feet"]
     }
   }
 }

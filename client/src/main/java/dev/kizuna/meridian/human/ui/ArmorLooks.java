@@ -69,6 +69,11 @@ final class ArmorLooks {
         return look;
     }
 
+    boolean lists(String item) {
+        // 衣帽鞋这类零件登记了才换画；没登记的零件（眼镜、挂饰）照旧只描铜边。
+        return byItem.containsKey(item);
+    }
+
     Map<String, Set<ArmorSlot>> slots() {
         return slots;
     }

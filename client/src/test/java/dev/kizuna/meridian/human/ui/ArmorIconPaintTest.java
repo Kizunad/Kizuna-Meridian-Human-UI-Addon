@@ -6,7 +6,9 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.OptionalDouble;
+import java.util.Set;
 import javax.imageio.ImageIO;
 import org.junit.Test;
 
@@ -58,6 +60,7 @@ public class ArmorIconPaintTest {
         assertEquals("iron", looks.lookOf("bs3d_gear:war_suit", ArmorSlot.FEET));
         assertEquals("iron", looks.lookOf("bs3d_gear:tie_bi_jia", ArmorSlot.ARMS));
         assertEquals("sewn_iron", looks.lookOf("bs3d_gear:feng_tie_ma_bu_chen", ArmorSlot.BODY));
+        assertEquals("ghost", looks.lookOf("bs3d_gear:xing_tu_tie_jing", ArmorSlot.FEET));
         assertEquals(ArmorReading.UNLISTED, looks.lookOf("bs3d_gear:not_listed", ArmorSlot.HEAD));
         assertThrows(IllegalStateException.class, () -> looks.lookOf("bs3d_gear:feng_tie_ma_bu_chen", ArmorSlot.HEAD));
         assertThrows(IllegalArgumentException.class, () -> ArmorLooks.parse(new StringReader(
@@ -67,6 +70,32 @@ public class ArmorIconPaintTest {
                 "{\"looks\":{\"a\":{\"items\":[\"x:y\"],\"slots\":[\"shoulder\"]}}}")));
         assertThrows(IllegalArgumentException.class, () -> ArmorLooks.parse(new StringReader(
                 "{\"looks\":{\"bare\":{\"items\":[\"x:y\"],\"slots\":[\"head\"]}}}")));
+    }
+
+    @Test
+    public void clothesShowOnlyWithoutArmorAndCopperMarksWhatElseIsWorn() throws IOException {
+        // 没套甲画衣裳，铜边只算衣裳以外的零件；套了甲画甲，里面的衣裳算零件；没登记的零件不换画。
+        ArmorLooks looks = looks();
+        assertTrue(looks.lists("bs3d_gear:ye_xing_yi"));
+        assertFalse(looks.lists("bs3d_gear:pi_feng_xuan"));
+        OptionalDouble half = OptionalDouble.of(0.5);
+        assertEquals(new ArmorReading("night", false, half), GearArmorSource.reading(null, "night", 3, 3, half));
+        assertEquals(new ArmorReading("night", true, half), GearArmorSource.reading(null, "night", 3, 3.5, half));
+        assertEquals(new ArmorReading("mail", true, half), GearArmorSource.reading("mail", "night", 3, 3, half));
+        assertEquals(new ArmorReading(ArmorReading.BARE, true, OptionalDouble.empty()),
+                GearArmorSource.reading(null, null, 0, 1, half));
+    }
+
+    @Test
+    public void differentLooksNeverShareAPicture() throws IOException {
+        // 每类每处各画各的，不许两类用同一张。
+        Set<String> seen = new HashSet<>();
+        for (var entry : looks().slots().entrySet()) {
+            for (ArmorSlot slot : entry.getValue()) {
+                assertTrue(entry.getKey() + "/" + slot.id + " 和别的画重了",
+                        seen.add(Arrays.toString(art(entry.getKey(), slot).picture().argb())));
+            }
+        }
     }
 
     @Test
