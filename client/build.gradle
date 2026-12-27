@@ -92,6 +92,7 @@ loom {
             runDir providers.gradleProperty('smokeRunDir').getOrElse('build/smoke')
             property 'kiui.smoke', 'true'
             property 'meridian.openingEffectsSmoke', providers.gradleProperty('openingEffectsSmoke').getOrElse('false')
+            property 'meridian.openingEffectsClassic', providers.gradleProperty('openingEffectsClassic').getOrElse('false')
             property 'meridian.revivalSmoke', providers.gradleProperty('revivalSmoke').getOrElse('false')
             property 'meridian.dataPageSmoke', providers.gradleProperty('dataPageSmoke').getOrElse('false')
             property 'meridian.advancementSmoke', providers.gradleProperty('advancementSmoke').getOrElse('false')
