@@ -50,7 +50,7 @@ final class VitalsJourney {
     private static final String[][] LOOKS = {{"jade", "fill"}, {"jade", "fade"}, {"jade", "crack"},
             {"flesh", "fade"}, {"flesh", "crack"}, {"flesh", "fill"}};
 
-    private enum Stage { CREATE, FULL, CHEST, NECK, LOOKS, ARMOR, SETTINGS, DONE }
+    private enum Stage { CREATE, FULL, CHEST, NECK, LOOKS, ARMOR, CHAT, SETTINGS, DONE }
 
     /** 护甲一段：每步在服务端真穿脱、磨损 Gear 的甲，等同步落定后核五处「类别:档」再截一张。 */
     private record ArmorStep(String shot, String expected, int settle, java.util.function.Consumer<ServerPlayer> act) {
@@ -92,6 +92,12 @@ final class VitalsJourney {
                     player -> HumanUiSmokeArmor.holdNew(player, HELD_NAME_SLOT)),
     };
 
+    /** 走查时压在图标上的就是这种长度的几行。 */
+    private static final String[] CHAT_LINES = {"卷轴可以随时合上。", "村民、商人、掠夺者都会功法；亲手打倒他们，有机会掉下功法卷轴。",
+            "修炼从《炁脉札记》开始，右键读过后按 I 打开修炼页。"};
+    private static final int CHAT_OPEN = 70;
+    private static final int CHAT_CLOSE = 130;
+
     private Stage stage = Stage.CREATE;
     private int totalTicks;
     private int ticks;
@@ -99,6 +105,7 @@ final class VitalsJourney {
     private int armorStep;
     private int shownTicks;
     private boolean struck;
+    private Object drawnBefore;
     private BodyUiModule module;
     private final VitalsFilm film = new VitalsFilm();
 
@@ -206,6 +213,7 @@ final class VitalsJourney {
             }
             case LOOKS -> looks(client, frame);
             case ARMOR -> armor(client, frame);
+            case CHAT -> chat(client, frame);
             case SETTINGS -> settings(client, frame);
             default -> { /* 启动和退出由各自阶段处理。 */ }
         }
@@ -259,7 +267,37 @@ final class VitalsJourney {
             return;
         }
         film.stop();
-        next(Stage.SETTINGS);
+        next(Stage.CHAT);
+    }
+
+    private void chat(Minecraft client, VitalHudProbe.Frame frame) {
+        // 来几行消息：聊天要整行抬到两排图标上面；再打开聊天框：图标不画；合上：图标回来。整段录下来。
+        if (ticks == 1) {
+            film.start(client, "chat");
+        } else if (ticks == LEAD_TICKS) {
+            for (String line : CHAT_LINES) {
+                client.gui.hud.getChat().addClientSystemMessage(net.minecraft.network.chat.Component.literal(line));
+            }
+        } else if (ticks == CHAT_OPEN - 1) {
+            int gap = VitalHudProbe.chatGap(client);
+            checkState(gap >= 0, "最新一行聊天和图标叠着 " + -gap + " 像素");
+            capture(client, "vitals-18-chat-lines.png", frame);
+        } else if (ticks == CHAT_OPEN) {
+            client.gui.openChatScreen(net.minecraft.client.gui.components.ChatComponent.ChatMethod.MESSAGE);
+        } else if (ticks == CHAT_CLOSE - SETTLE_TICKS) {
+            // 开了一秒，早换过好几帧；从这一刻起到合上，图标一帧都不许再画。
+            drawnBefore = VitalHudProbe.token();
+        } else if (ticks == CHAT_CLOSE - 1) {
+            checkState(client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen, "聊天框没开着");
+            checkState(VitalHudProbe.token() == drawnBefore, "聊天框开着，图标还压在上面");
+            capture(client, "vitals-19-chat-open.png", frame);
+        } else if (ticks == CHAT_CLOSE) {
+            client.gui.setScreen(null);
+        } else if (ticks == CHAT_CLOSE + SETTLE_TICKS) {
+            checkState(VitalHudProbe.token() != drawnBefore, "合上聊天框，图标没回来");
+            film.stop();
+            next(Stage.SETTINGS);
+        }
     }
 
     private void settings(Minecraft client, VitalHudProbe.Frame frame) {
@@ -275,7 +313,7 @@ final class VitalsJourney {
         checkState(client.gui.screen() != null, "设置窗口没有实际显示");
         capture(client, "vitals-12-settings-page.png", frame);
         System.out.println("VITALS_SETTINGS " + VitalHudProbe.artLine() + " | " + VitalHudProbe.styleLine());
-        System.out.println("HUMAN_UI_SMOKE_OK vitals full/hurt/nearly-gone/two-sets/three-styles/armor-iron/piece/cracks/breaking/off/liner/ghost/held-name/settings-page");
+        System.out.println("HUMAN_UI_SMOKE_OK vitals full/hurt/nearly-gone/two-sets/three-styles/armor-iron/piece/cracks/breaking/off/liner/ghost/held-name/chat/settings-page");
         next(Stage.DONE);
         client.stop();
     }

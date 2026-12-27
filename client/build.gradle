@@ -20,10 +20,16 @@ dependencies {
     compileOnly 'dev.kizuna.meridian:fabric'
     // 负重读数的包和文字只在负重附属定义一份；它的服务端依赖不进本仓的类路径。
     compileOnly('dev.kizuna.meridian.burden:fabric') { transitive = false }
+    // 打中描述由伤害附属画，设置页改它的开关。
+    compileOnly('dev.kizuna.meridian.vanilla:fabric') { transitive = false }
     // 护甲图标读 Gear 的按部位护甲和 BS3D 同步到本机的穿戴栈；运行时两者都由完整装配装入，这里只编译。
     compileOnly('dev.kizuna:kizuna-bs3d-gear-addon') { transitive = false }
     compileOnly 'dev.kizuna.backpack3d:client'
     compileOnly 'dev.kizuna.backpack3d:server'
+    // 「开通以后」的示范：远近照轻功的算式算，动作由 PA 摆。
+    compileOnly('dev.kizuna.meridian.qinggong:fabric') { transitive = false }
+    compileOnly('dev.kizuna:kizuna-players-animation') { transitive = false }
+    testImplementation('dev.kizuna.meridian.qinggong:fabric') { transitive = false }
     // 人体展示包是普通 Java 库，不在完整装配清单的运行模块里，由本仓直接装入。
     implementation('dev.kizuna.meridian.human:client') { transitive = false }
     implementation 'local.meridian:client'

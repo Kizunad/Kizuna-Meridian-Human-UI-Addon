@@ -174,6 +174,12 @@ public final class HumanCultivationPanel implements MeridianSceneExtension {
     }
 
     @Override
+    public Optional<MeridianAction> meridianAction(BodySnapshot body, String meridianId) {
+        // 点一条没开的脉，就能看开了以后自己有什么不同。
+        return MeridianAidDemos.action(body, meridianId);
+    }
+
+    @Override
     public Session create(BodyScene scene, BodyCanvas canvas) {
         // 每个窗口持有独立输入状态，关窗时释放服务端运转会话。
         return new CultivationControls(scene, canvas);

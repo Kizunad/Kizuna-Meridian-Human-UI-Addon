@@ -34,8 +34,16 @@ kizunaWorkspace.includeSource('human', [
         shared: 'dev.kizuna.meridian.human:shared',
         fabric: 'dev.kizuna.meridian.human:fabric'
 ])
+// 打中描述的开关在伤害附属；替换键与 Human 的登记一致。
+kizunaWorkspace.includeSource('vanilla-damage', [
+        fabric: 'dev.kizuna.meridian.vanilla:fabric',
+        server: 'dev.kizuna.meridian.vanilla:server'
+])
 kizunaWorkspace.includeSource('ui', [client: 'dev.kizuna.meridian.ui:client'])
 // 检视摘要的负重读数来自必装的负重附属；它自己再组合 Weights，Framework、BS3D 和 Human 以上面的登记为准。
 kizunaWorkspace.includeSource('burden', [fabric: 'dev.kizuna.meridian.burden:fabric'])
 // 护甲图标读 Gear 的按部位护甲（装配清单里的 bs3d-gear，单模块工程）。
 kizunaWorkspace.includeSource('bs3d-gear', ['': 'dev.kizuna:kizuna-bs3d-gear-addon'])
+// 「开通以后」的示范照轻功的算式算远近，小人的动作由 PA 摆。
+kizunaWorkspace.includeSource('players-animation', ['': 'dev.kizuna:kizuna-players-animation'])
+kizunaWorkspace.includeSource('qinggong', [fabric: 'dev.kizuna.meridian.qinggong:fabric'])

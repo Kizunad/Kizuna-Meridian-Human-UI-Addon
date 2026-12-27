@@ -3,6 +3,8 @@
   "package": "dev.kizuna.meridian.human.ui.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "DemoFigureMixin",
+    "DemoSwimMixin",
     "HudHeartsMixin"
   ],
   "injectors": {

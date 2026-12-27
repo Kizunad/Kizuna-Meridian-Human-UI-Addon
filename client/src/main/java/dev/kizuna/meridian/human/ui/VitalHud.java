@@ -13,6 +13,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
@@ -34,6 +35,8 @@ public final class VitalHud implements ClientModInitializer {
     static final int ROW_HEIGHT = VitalIconPaint.SIZE + 1;
     private static final int HEARTS_LEFT = 91;
     private static final int HEARTS_BOTTOM = 39;
+    /** 原版聊天最下一行的下沿离屏幕底边的距离。 */
+    private static final int CHAT_BOTTOM = 40;
     private static final int HEARTS_PER_ROW = 10;
     private static final int HEART_ROW_HEIGHT = 10;
     private static final int LEAST_ROW_HEIGHT = 3;
@@ -57,8 +60,11 @@ public final class VitalHud implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // 图标排在聊天之后画：新消息淡出的那十来秒会伸到红心上面，图标要压在它上头，伤势不能被字盖住。
-        // 聊天输入框打开时聊天由聊天界面自己画，界面在整个 HUD 之上，那时照旧是聊天在上。
+        // 新消息淡出的那十来秒，原版聊天最下两行正好落在这一排和护甲那一排上：聊天整体抬到两排图标上面，字和伤势都看得见。
+        // 聊天输入框打开时聊天由聊天界面自己画，位置不动，两排图标那时不画（见 yields）。
+        HudElementRegistry.replaceElement(VanillaHudElements.CHAT, original -> (graphics, delta) ->
+                ArmorHud.raised(graphics, chatRise(Minecraft.getInstance(), graphics.guiHeight()),
+                        () -> original.extractRenderState(graphics, delta)));
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, ELEMENT,
                 (graphics, delta) -> guard.run("vitals", () -> extract(graphics, delta)));
         AgingNote.register();
@@ -77,7 +83,8 @@ public final class VitalHud implements ClientModInitializer {
             return;
         }
         // 红心不画的时候（创造、旁观、隐藏界面）这一排也不画。
-        if (client.gameMode == null || !client.gameMode.canHurtPlayer() || client.gui.hud.isHidden()) {
+        if (client.gameMode == null || !client.gameMode.canHurtPlayer() || client.gui.hud.isHidden()
+                || yields(client)) {
             return;
         }
         var signs = VitalSigns.read(bodies().snapshot());
@@ -119,6 +126,20 @@ public final class VitalHud implements ClientModInitializer {
             gauge.set(now, signs.of(spot));
             gauge.tick(now);
         }
+    }
+
+    /** 聊天输入框开着：整屏聊天盖到这一行，图标让开，合上就回来。 */
+    static boolean yields(Minecraft client) {
+        return client.gui.screen() instanceof ChatScreen;
+    }
+
+    /** 聊天要抬多高才不碰两排图标；图标不画的时候（创造、旁观、聊天框开着）不抬。 */
+    static int chatRise(Minecraft client, int guiHeight) {
+        if (!ArmorHud.rowShown(client) || yields(client)) {
+            return 0;
+        }
+        int icons = Math.min(heartsTop(guiHeight, client.player), ArmorHud.foodTop(guiHeight, client.player)) - ROW_HEIGHT;
+        return Math.max(0, guiHeight - CHAT_BOTTOM - icons + 1);
     }
 
     static int heartsTop(int guiHeight, Player player) {

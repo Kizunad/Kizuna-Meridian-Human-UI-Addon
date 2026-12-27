@@ -89,7 +89,7 @@ public final class ArmorHud implements ClientModInitializer {
     private void extract(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         // 只画自己。
         Minecraft client = Minecraft.getInstance();
-        if (!rowShown(client)) {
+        if (!rowShown(client) || VitalHud.yields(client)) {
             return;
         }
         Player player = client.player;
@@ -163,7 +163,7 @@ public final class ArmorHud implements ClientModInitializer {
                 && client.gameMode != null && client.gameMode.canHurtPlayer();
     }
 
-    private static void raised(GuiGraphicsExtractor graphics, int pixels, Runnable draw) {
+    static void raised(GuiGraphicsExtractor graphics, int pixels, Runnable draw) {
         // 把原版的一条整条往上挪这么多像素再画。
         graphics.pose().pushMatrix();
         graphics.pose().translate(0, -pixels);

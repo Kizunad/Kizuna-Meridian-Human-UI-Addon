@@ -1,12 +1,15 @@
 package dev.kizuna.meridian.human.ui;
 
 import java.util.Arrays;
+import net.minecraft.client.Minecraft;
 
 /** 真实客户端验收读要害图标的口子：和正式类放同一个包，只进 smoke 源集，不进发布 JAR。 */
 public final class VitalHudProbe {
     /** 屏幕上最近一帧画的四处读数、用的图标套和表示法、图标一排的左上角。 */
     public record Frame(double head, double neck, double chest, double heart, String art, String style, int left,
                         int top) { }
+
+    private static final int VANILLA_CHAT_BOTTOM = 40;
 
     private VitalHudProbe() {
         // 只转述。
@@ -44,6 +47,18 @@ public final class VitalHudProbe {
         var signs = shown.signs();
         return new Frame(signs.head(), signs.neck(), signs.chest(), signs.heart(), shown.choice().art().id,
                 shown.choice().style().id, shown.left(), shown.top());
+    }
+
+    /** 抬过以后聊天最下一行的下沿，离屏幕上画着的两排图标顶边还有几像素；负数就是叠着。 */
+    public static int chatGap(Minecraft client) {
+        int height = client.getWindow().getGuiScaledHeight();
+        return Math.min(VitalHud.shown().top(), ArmorHud.shown().top())
+                - (height - VANILLA_CHAT_BOTTOM - VitalHud.chatRise(client, height));
+    }
+
+    /** 最近一帧画的那份读数：每画一帧换一个新对象，拿它判这段时间图标画没画。 */
+    public static Object token() {
+        return VitalHud.shown();
     }
 
     public static void choose(String art, String style) {

@@ -23,14 +23,14 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /**
- * 只验开脉示范：新开一个世界、解锁内观、打开经脉窗口，把「示范」放一遍就结束。
+ * 只验经脉窗口里的示范：新开一个世界、解锁内观、打开经脉窗口，把「示范」放一遍，再把四条脉的「开通以后」各放一遍。
  * 整套冒烟里示范排在残卷闭环之后，前面任何一步挂了都走不到它；这个入口不走那一长串。
  * 缺省在新版界面里验（玩家缺省看到的）；{@code meridian.openingDemoClassic} 为真时切到旧版界面验。
  * 用中文录：留下的图要给人看示范里的字排得对不对。
  */
 final class OpeningDemoSoloJourney {
     static final String OK_MARKER = "OPENING_DEMO_JOURNEY_OK";
-    private static final int TIMEOUT_TICKS = 6000;
+    private static final int TIMEOUT_TICKS = 9000;
     private static final int SETTLE_TICKS = 20;
     private static final int GUI_SCALE = 2;
     private static final long SEED = 5;
@@ -40,12 +40,13 @@ final class OpeningDemoSoloJourney {
     private static final String CLASSIC_PROPERTY = "meridian.openingDemoClassic";
     private static final String CHINESE = "zh_cn";
 
-    private enum Stage { CREATE, SETUP, OPEN, FILM, DONE }
+    private enum Stage { CREATE, SETUP, OPEN, FILM, AID, DONE }
 
     private final String world = "opening-demo-" + System.currentTimeMillis();
     private final UiVersion version = Boolean.getBoolean(CLASSIC_PROPERTY) ? UiVersion.CLASSIC : UiVersion.MODERN;
     private final OpeningDemoJourney openingDemo =
             new OpeningDemoJourney("opening-demo-" + version.name().toLowerCase(java.util.Locale.ROOT));
+    private final MeridianAidJourney aidDemos = new MeridianAidJourney();
     private Stage stage = Stage.CREATE;
     private BodyUiModule module;
     private CompletableFuture<Void> serverWork;
@@ -118,7 +119,13 @@ final class OpeningDemoSoloJourney {
                 if (ticks < SETTLE_TICKS || module.meridianPanel() == null) {
                     return;
                 }
-                if (!openingDemo.tick(client, module.meridianPanel().canvas())) {
+                if (openingDemo.tick(client, module.meridianPanel().canvas())) {
+                    next(Stage.AID);
+                }
+            }
+            case AID -> {
+                // 同一个窗口里接着验：点没开的脉，看「开通以后」的四段示范。
+                if (ticks < SETTLE_TICKS || !aidDemos.tick(client, module)) {
                     return;
                 }
                 Files.writeString(client.gameDirectory.toPath().resolve(OK_FILE),
