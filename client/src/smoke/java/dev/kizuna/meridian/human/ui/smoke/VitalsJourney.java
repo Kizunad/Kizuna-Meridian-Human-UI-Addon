@@ -33,7 +33,7 @@ import static com.google.common.base.Preconditions.checkState;
  * 伤是走人体正式的伤害命令打在服务端身体上的；客户端只读同步回来的快照，不注入读数。
  */
 final class VitalsJourney {
-    private static final int TIMEOUT_TICKS = 2400;
+    private static final int TIMEOUT_TICKS = 3600;
     /** 图标的留白、发亮一秒多就落定；等两秒再截，截到的是落定后的样子。 */
     private static final int SETTLE_TICKS = 40;
     /** 身体快照最迟五个 tick 推一次；两秒还没变就是没同步过来。 */
@@ -90,7 +90,28 @@ final class VitalsJourney {
             // 换手持物品的那一下：原版物品名要在这一行上面，不压图标。原版只写两秒，所以只等半秒就拍。
             new ArmorStep("vitals-17-held-name.png", "ghost:1+ sewn_iron:2 bare:1 bare:1 bare:1", HELD_NAME_TICKS,
                     player -> HumanUiSmokeArmor.holdNew(player, HELD_NAME_SLOT)),
+            outfit("20-ritual", "ritual:1 ritual:1 bare:1 bare:1 bare:1", "hun_yuan_jin", "fa_yi"),
+            outfit("21-lay-monk", "lay_monk:1 lay_monk:1 bare:1 bare:1 bare:1", "seng_mao", "hui_bu_zhi_duo"),
+            outfit("22-student", "student:1 student:1 bare:1 bare:1 bare:1", "dong_po_jin", "qing_jin"),
+            outfit("23-sackcloth", "sackcloth:1 sackcloth:1 bare:1 bare:1 bare:1", "po_cao_mao", "ma_dai_yi"),
+            outfit("24-squire", "squire:1 squire:1 bare:1 bare:1 bare:1", "yuan_wai_mao", "mo_lv_chou_shan"),
+            outfit("25-lacquer", "lacquer:1 black_vest:1 bare:1 bare:1 bare:1", "hei_qi_dou_li", "xuan_duan_gua"),
+            outfit("26-wolf", "bare:1 wolf:1 bare:1 wolf:1 bare:1", "hui_lang_ao", "hu_xi_pi_ku"),
+            outfit("27-moon", "bare:1 moon:1 bare:1 bare:1 bare:1", "yue_bai_qun"),
+            outfit("28-rider", "bare:1 rider:1 bare:1 bare:1 bare:1", "zhai_xiu_qi_zhuang"),
+            outfit("29-training", "bare:1 training:1 bare:1 bare:1 bare:1", "lian_gong_gua"),
+            outfit("30-forge", "bare:1 forge:1 bare:1 bare:1 bare:1", "bai_hu_xin_pi"),
     };
+
+    /** 脱光再换一身衣裳：没套甲时每件画自己的那张。 */
+    private static ArmorStep outfit(String shot, String expected, String... items) {
+        return new ArmorStep("vitals-" + shot + ".png", expected, player -> {
+            HumanUiSmokeArmor.strip(player);
+            for (String item : items) {
+                HumanUiSmokeArmor.wear(player, "bs3d_gear:" + item, 1);
+            }
+        });
+    }
 
     /** 走查时压在图标上的就是这种长度的几行。 */
     private static final String[] CHAT_LINES = {"卷轴可以随时合上。", "村民、商人、掠夺者都会功法；亲手打倒他们，有机会掉下功法卷轴。",

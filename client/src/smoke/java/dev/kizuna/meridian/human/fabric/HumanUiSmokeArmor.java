@@ -11,6 +11,7 @@ import dev.kizuna.backpack3d.service.TransferService;
 import dev.kizuna.bs3dgear.server.armor.WornGear;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
@@ -80,6 +81,13 @@ public final class HumanUiSmokeArmor {
             throw new IllegalStateException("冒烟的玩家背包满了，脱不下 " + item);
         }
         commit(player, request(player, Volumes.PLAYER).setItem(worn.id()).build());
+    }
+
+    public static void strip(ServerPlayer player) {
+        // 身上的穿戴物全部销毁，不占背包格子。
+        Map<String, ItemStack> gone = new HashMap<>();
+        WornGear.read(player).forEach(worn -> gone.put(worn.id(), ItemStack.EMPTY));
+        WornGear.write(player, gone);
     }
 
     private static void wearStack(ServerPlayer player, ItemStack stack) {

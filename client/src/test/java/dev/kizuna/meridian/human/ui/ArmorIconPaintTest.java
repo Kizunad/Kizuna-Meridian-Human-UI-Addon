@@ -61,6 +61,8 @@ public class ArmorIconPaintTest {
         assertEquals("iron", looks.lookOf("bs3d_gear:tie_bi_jia", ArmorSlot.ARMS));
         assertEquals("sewn_iron", looks.lookOf("bs3d_gear:feng_tie_ma_bu_chen", ArmorSlot.BODY));
         assertEquals("ghost", looks.lookOf("bs3d_gear:xing_tu_tie_jing", ArmorSlot.FEET));
+        assertEquals("forge", looks.lookOf("bs3d_gear:bai_hu_xin_pi", ArmorSlot.BODY));
+        assertEquals("wolf", looks.lookOf("bs3d_gear:hu_xi_pi_ku", ArmorSlot.LEGS));
         assertEquals(ArmorReading.UNLISTED, looks.lookOf("bs3d_gear:not_listed", ArmorSlot.HEAD));
         assertThrows(IllegalStateException.class, () -> looks.lookOf("bs3d_gear:feng_tie_ma_bu_chen", ArmorSlot.HEAD));
         assertThrows(IllegalArgumentException.class, () -> ArmorLooks.parse(new StringReader(

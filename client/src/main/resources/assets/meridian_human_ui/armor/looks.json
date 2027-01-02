@@ -96,6 +96,54 @@
     "ghost": {
       "items": ["bs3d_gear:po_mian_tie_kui", "bs3d_gear:xue_wu_zha_jia", "bs3d_gear:xing_tu_tie_jing"],
       "slots": ["head", "body", "legs", "feet"]
+    },
+    "black_vest": {
+      "items": ["bs3d_gear:xuan_duan_gua"],
+      "slots": ["body"]
+    },
+    "training": {
+      "items": ["bs3d_gear:lian_gong_gua"],
+      "slots": ["body"]
+    },
+    "ritual": {
+      "items": ["bs3d_gear:hun_yuan_jin", "bs3d_gear:fa_yi"],
+      "slots": ["head", "body"]
+    },
+    "moon": {
+      "items": ["bs3d_gear:yue_bai_qun"],
+      "slots": ["body"]
+    },
+    "rider": {
+      "items": ["bs3d_gear:zhai_xiu_qi_zhuang"],
+      "slots": ["body"]
+    },
+    "wolf": {
+      "items": ["bs3d_gear:hui_lang_ao", "bs3d_gear:hu_xi_pi_ku"],
+      "slots": ["body", "legs"]
+    },
+    "lacquer": {
+      "items": ["bs3d_gear:hei_qi_dou_li"],
+      "slots": ["head"]
+    },
+    "lay_monk": {
+      "items": ["bs3d_gear:seng_mao", "bs3d_gear:hui_bu_zhi_duo"],
+      "slots": ["head", "body"]
+    },
+    "student": {
+      "items": ["bs3d_gear:dong_po_jin", "bs3d_gear:qing_jin"],
+      "slots": ["head", "body"]
+    },
+    "sackcloth": {
+      "items": ["bs3d_gear:po_cao_mao", "bs3d_gear:ma_dai_yi"],
+      "slots": ["head", "body"]
+    },
+    "squire": {
+      "items": ["bs3d_gear:yuan_wai_mao", "bs3d_gear:mo_lv_chou_shan"],
+      "slots": ["head", "body"]
+    },
+    "forge": {
+      "items": ["bs3d_gear:bai_hu_xin_pi"],
+      "slots": ["body"]
     }
   }
 }

@@ -94,4 +94,4 @@
 ## 验证
 
 - 单测：`VitalHeartsTest`、`VitalSignsTest`、`VitalGaugeTest`、`VitalIconPaintTest`、`VitalSettingsTest`、`ArmorIconPaintTest`。
-- 真实客户端：`kz client <本仓的 worktree> smoke -- -PvitalsSmoke=true`。流程走人体正式的伤害命令打胸、头、颈，再把两套图标、三种表示法各换一遍，最后在服务端真穿 Gear 的甲走六步（战装加铁臂甲、加零件、磨到第三档、臂甲磨到第五档、脱臂甲、换缝铁麻布衬），截图在 `client/build/smoke/screenshots/vitals-*.png`。受伤一次、颈见底、护甲六步三段另外逐帧录在 `client/build/smoke/vitals-film/<段名>/`，文件名带毫秒时刻，拼片时按真实间隔排。
+- 真实客户端：`kz client <本仓的 worktree> smoke -- -PvitalsSmoke=true`。流程走人体正式的伤害命令打胸、头、颈，再把两套图标、三种表示法各换一遍，最后在服务端真穿 Gear 的甲走六步（战装加铁臂甲、加零件、磨到第三档、臂甲磨到第五档、脱臂甲、换缝铁麻布衬），接着换几身衣裳各拍一张，截图在 `client/build/smoke/screenshots/vitals-*.png`。受伤一次、颈见底、护甲六步三段另外逐帧录在 `client/build/smoke/vitals-film/<段名>/`，文件名带毫秒时刻，拼片时按真实间隔排。
